@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LesAccrosHebdo – Classements</title>
+<!-- Fabriquée par funbridge-auto/accros-hebdo.mjs (29/11/2026) : ne pas modifier à la main. -->
+<style>
+body{margin:0;font-family:"DM Sans",system-ui,sans-serif;background:#0f1623;color:#fff;min-height:100vh}
+header{background:linear-gradient(135deg,#3a2a0a,#0f1623);padding:24px 16px;text-align:center;border-bottom:1px solid rgba(240,196,110,.4)}
+h1{margin:0;color:#f0c46e;font-size:1.7em}
+.sous{color:rgba(255,255,255,.7);margin-top:6px;font-size:.92em}
+main{max-width:760px;margin:20px auto;padding:0 16px 40px}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.onglet{background:none;border:1px solid rgba(240,196,110,.5);color:#f0c46e;border-radius:9px;padding:7px 14px;font-size:.95em;cursor:pointer}
+.onglet.on{background:#f0c46e;color:#1a1024;font-weight:700}
+select{background:#1a2333;color:#fff;border:1px solid rgba(240,196,110,.45);border-radius:8px;padding:6px 8px;font-size:.95em}
+.lang{margin-left:auto}
+.carte{border:1px solid rgba(240,196,110,.45);border-radius:14px;padding:16px;background:rgba(58,42,10,.35);line-height:1.55;margin-bottom:14px}
+.regle{font-size:.85em;color:rgba(255,255,255,.75)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95em}
+th{background:rgba(240,196,110,.18);color:#f0c46e;padding:8px 6px;text-align:center;position:sticky;top:0}
+td{padding:7px 6px;text-align:center;border-bottom:1px solid rgba(255,255,255,.08)}
+td.j{text-align:left}
+tr.p1 td.r{color:#e8c56b;font-weight:800}tr.p2 td.r{color:#d0d0d0;font-weight:800}tr.p3 td.r{color:#d08a50;font-weight:800}
+.pts{color:#f0c46e;font-weight:700}
+.mut{color:rgba(255,255,255,.55)}
+a{color:#f0c46e}
+input{background:#1a2333;color:#fff;border:1px solid rgba(240,196,110,.45);border-radius:8px;padding:6px 8px;font-size:.95em;width:150px}
+tr.trouve td{background:rgba(240,196,110,.22)}
+</style>
+</head>
+<body>
+<header><h1>⭐ LesAccrosHebdo</h1><div class="sous"><span class="fr">Tournoi hebdomadaire · 15 donnes · en % · du mardi 5 h au mardi suivant</span><span class="en" style="display:none">Weekly tournament · 15 deals · scored in % · Tuesday 5 am to the following Tuesday</span></div></header>
+<main>
+<div class="barre">
+  <button class="onglet on" data-v="sem"><span class="fr">Semaine</span><span class="en" style="display:none">Week</span></button>
+  <button class="onglet" data-v="an"><span class="fr">Année</span><span class="en" style="display:none">Year</span></button>
+  <select id="choix"></select>
+  <input id="q" placeholder="Pseudo…" autocomplete="off">
+  <button class="onglet lang" id="bl">EN</button>
+</div>
+<div id="out"></div>
+<div class="carte regle"><span class="fr">Chaque semaine : le classement en % de Funbridge. Points de la semaine = nombre de joueurs − place + 1 (le dernier marque 1 point ; un joueur à 0 % marque 0 point). Classement de l'année = somme des points ; à égalité, le plus de semaines jouées, puis la meilleure moyenne en %.</span><span class="en" style="display:none">Each week: the Funbridge ranking in %. Weekly points = number of players − place + 1 (the last one scores 1 point; a player at 0% scores no point). Yearly ranking = sum of points; ties broken by the most weeks played, then the best average %.</span></div>
+<div class="carte"><a href="https://chrisblb.github.io/funbridge/regles-tournois.html"><span class="fr">Les règles des tournois</span><span class="en" style="display:none">Tournament rules</span></a> · <a href="https://chrisblb.github.io/funbridge/candidats-accros.html"><span class="fr">Candidats Accros Hebdo</span><span class="en" style="display:none">Accros Hebdo Candidates</span></a> · <a href="https://chrisblb.github.io/funbridge/resultats-tous-tournois.html"><span class="fr">Tous les résultats</span><span class="en" style="display:none">All results</span></a></div>
+</main>
+<script>
+(function(){
+var T = {"semaines":[],"annees":{}};
+var vue = 'sem', EN = false;
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function jm(j){ return j.slice(8,10) + '/' + j.slice(5,7); }
+function pc(x){ return (Math.round(x * 100) / 100).toFixed(2).replace('.', EN ? '.' : ',') + ' %'; }
+function tx(fr, en){ return EN ? en : fr; }
+function remplir(){
+  var s = document.getElementById('choix'), opts;
+  if (vue === 'sem') opts = T.semaines.slice().reverse().map(function(w){ return [w.d, tx('Semaine du ', 'Week of ') + jm(w.d) + tx(' au ', ' to ') + jm(w.f) + '/' + w.f.slice(0,4)]; });
+  else opts = Object.keys(T.annees).sort().reverse().map(function(a){ return [a, a]; });
+  s.innerHTML = opts.map(function(o){ return '<option value="'+o[0]+'">'+esc(o[1])+'</option>'; }).join('');
+  s.style.display = opts.length ? '' : 'none';
+}
+function rendre(){
+  var out = document.getElementById('out'), v = document.getElementById('choix').value, q = document.getElementById('q').value.toLowerCase().trim();
+  if (!T.semaines.length) {
+    out.innerHTML = '<div class="carte">' + tx("Aucun résultat pour l'instant. La première semaine se joue du <strong>mardi 1<sup>er</sup> décembre</strong> (5 h) au <strong>mardi 8 décembre</strong> : son classement paraîtra ici le 8 décembre au matin.", "No results yet. The first week runs from <strong>Tuesday 1 December</strong> (5 am) to <strong>Tuesday 8 December</strong>: its ranking will appear here on the morning of 8 December.") + '</div>';
+    return;
+  }
+  var h = '<div class="tw"><table>';
+  var cls = function(r, p){ return 'p' + r + (q && p.toLowerCase().indexOf(q) >= 0 ? ' trouve' : ''); };
+  if (vue === 'sem') {
+    var w = T.semaines.filter(function(x){ return x.d === v; })[0]; if (!w) { out.innerHTML = ''; return; }
+    h += '<thead><tr><th>' + tx('Place','Place') + '</th><th style="text-align:left">' + tx('Joueur','Player') + '</th><th>%</th><th>Points</th></tr></thead><tbody>';
+    w.r.forEach(function(l){ h += '<tr class="'+cls(l[1], l[0])+'"><td class="r">'+l[1]+'</td><td class="j">'+esc(l[0])+'</td><td>'+pc(l[2])+'</td><td class="pts">'+l[3]+'</td></tr>'; });
+    h += '</tbody></table></div><p class="mut">' + w.n + tx(' joueurs', ' players') + '</p>';
+  } else {
+    var L = T.annees[v] || [];
+    var nb = T.semaines.filter(function(x){ return String(x.a) === v; }).length;
+    h += '<thead><tr><th>' + tx('Place','Place') + '</th><th style="text-align:left">' + tx('Joueur','Player') + '</th><th>Points</th><th>' + tx('Semaines','Weeks') + '</th><th>' + tx('Moyenne','Average') + '</th></tr></thead><tbody>';
+    L.forEach(function(l){ h += '<tr class="'+cls(l[1], l[0])+'"><td class="r">'+l[1]+'</td><td class="j">'+esc(l[0])+'</td><td class="pts">'+l[2]+'</td><td>'+l[3]+'</td><td>'+pc(l[4])+'</td></tr>'; });
+    h += '</tbody></table></div><p class="mut">' + L.length + tx(' joueurs · ', ' players · ') + nb + tx(' semaine(s) jouée(s)', ' week(s) played') + '</p>';
+  }
+  out.innerHTML = h;
+}
+[].forEach.call(document.querySelectorAll('.onglet[data-v]'), function(b){
+  b.onclick = function(){ vue = b.getAttribute('data-v');
+    [].forEach.call(document.querySelectorAll('.onglet[data-v]'), function(x){ x.classList.toggle('on', x === b); });
+    remplir(); rendre(); };
+});
+document.getElementById('choix').onchange = rendre;
+document.getElementById('q').oninput = rendre;
+document.getElementById('bl').onclick = function(){
+  EN = !EN; this.textContent = EN ? 'FR' : 'EN';
+  [].forEach.call(document.querySelectorAll('.fr'), function(e){ e.style.display = EN ? 'none' : ''; });
+  [].forEach.call(document.querySelectorAll('.en'), function(e){ e.style.display = EN ? '' : 'none'; });
+  var v = document.getElementById('choix').value; remplir(); document.getElementById('choix').value = v; rendre();
+};
+remplir(); rendre();
+})();
+</script>
+</body>
+</html>

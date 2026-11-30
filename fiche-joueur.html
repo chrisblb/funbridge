@@ -82,7 +82,7 @@ footer{text-align:center;color:rgba(255,255,255,.3);font-size:.8rem;margin-top:4
 
 <div class="wrap">
   <p class="intro">Tapez un pseudo pour voir ses résultats mois par mois dans le <strong>Trio Quotidien</strong>,
-  le <strong>SergeLive</strong> et <strong>Les Cadors</strong> — ainsi que
+  le <strong>SergeLive</strong>, <strong>Les Cadors</strong>, semaine par semaine dans <strong>LesAccrosHebdo</strong> — ainsi que
   sa position dans les <strong>Quintés des Grands Tours</strong>.</p>
 
   <div class="controls">
@@ -109,7 +109,7 @@ footer{text-align:center;color:rgba(255,255,255,.3);font-size:.8rem;margin-top:4
 <script>
 (function(){
 'use strict';
-var ORDRE = ['trio','quintequotidien','serge','cadors','lesaccros','lesmaestros'];
+var ORDRE = ['trio','quintequotidien','serge','cadors','lesmaestros'];   /* 29/11/2026 : ancien Les Accros retiré de la fiche publique */
 var MOIS = ['','Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 var DATA = null, JOUEURS = [], SEL = null, curseur = -1;
 /* [pseudo, rang, net, jours, joursPositifs, brut, jokers, prime, gain15, jours[], primesRang]
@@ -163,13 +163,17 @@ fetch('donnees-joueurs.json').then(function(r){
       var c = nrm(l[0]); if (!vus[c]) vus[c] = { cle:c, nom:l[0], jours:0 };
     });
   });
-  JOUEURS = Object.keys(vus).map(function(k){ return vus[k]; }).sort(function(a,b){ return b.jours - a.jours; });
+  ((DATA.accroshebdo || {}).semaines || []).forEach(function(w){   /* 29/11/2026 : LesAccrosHebdo */
+    w.r.forEach(function(l){ var c = nrm(l[0]); if (!vus[c]) vus[c] = { cle:c, nom:l[0], jours:0 }; vus[c].ah = (vus[c].ah || 0) + 1; });
+  });
+  JOUEURS = Object.keys(vus).map(function(k){ return vus[k]; }).sort(function(a,b){ return b.jours - a.jours || (b.ah || 0) - (a.ah || 0); });
 
   var ans = {};
   ORDRE.forEach(function(cle){
     var t = DATA.tournois[cle]; if (!t) return;
     Object.keys(t.mois).forEach(function(my){ ans[my.slice(0,4)] = true; });
   });
+  ((DATA.accroshebdo || {}).semaines || []).forEach(function(w){ ans[w.f.slice(0,4)] = true; });   /* 29/11/2026 */
   var liste = Object.keys(ans).sort().reverse();
   el('an').innerHTML = '<option value="">Toutes</option>' + liste.map(function(a){ return '<option value="'+a+'">'+a+'</option>'; }).join('');
   el('an').value = liste[0] || '';
@@ -211,13 +215,15 @@ function choisir(cle){
 
 function rendre(){
   if (!SEL) { el('out').innerHTML = '<div class="state">Tapez un pseudo pour afficher sa fiche.</div>'; return; }
-  var nom = SEL;
-  for (var i = 0; i < JOUEURS.length; i++) if (JOUEURS[i].cle === SEL) { nom = JOUEURS[i].nom; break; }
+  var nom = SEL, jSel = null;
+  for (var i = 0; i < JOUEURS.length; i++) if (JOUEURS[i].cle === SEL) { nom = JOUEURS[i].nom; jSel = JOUEURS[i]; break; }
   var an = el('an').value, mo = el('mo').value;
   var h = '<div class="who">' + esc(nom) + '<span class="sub">' +
     (mo && an ? MOIS[+mo] + ' ' + an : (an ? 'Année ' + an : 'Toutes les années')) + '</span></div>';
-  h += (mo && an) ? vueMois(an + '-' + String(mo).padStart(2,'0')) : vuePeriode(an);
+  var seulementAH = jSel && !jSel.jours && jSel.ah;   /* 29/11/2026 : joueur des seuls LesAccrosHebdo */
+  if (!seulementAH) h += (mo && an) ? vueMois(an + '-' + String(mo).padStart(2,'0')) : vuePeriode(an);
   h += vueQuintes(an);
+  h += vueAccrosHebdo(DATA.accroshebdo, an, mo);
   el('out').innerHTML = h;
   [].forEach.call(document.querySelectorAll('.detail-btn'), function(b){
     b.onclick = function(){
@@ -321,6 +327,46 @@ function vuePeriode(an){
     '<p class="mut" style="font-size:.74rem;margin-top:4px">* Net / donne sur la période : les points que chaque mois compte dans son Net / donne ' +
     '(le rappel s\'affiche sous chaque tournoi quand on choisit un mois), additionnés, puis divisés par les donnes des journées qui comptent. ' +
     'Brut / donne : tous les points, divisés par toutes les donnes jouées.</p>';
+}
+
+/* LesAccrosHebdo (29/11/2026, demande de Christiane : « on ajoute AccrosHebdo pour moi et pour GitHub »).
+   MÊME FONCTION dans fiche-joueur.html (publique, données dans donnees-joueurs.json › accroshebdo) et
+   joueur-tournois.html (NUC, tournois/accros-hebdo/tout.json) : tout changement se fait dans les DEUX.
+   AH = { semaines:[{d,f,a,n,r:[[pseudo,rang,pct,points]]}], annees:{AAAA:[[pseudo,rang,points,semaines,moyenne]]} }
+   (fabriqué par funbridge-auto/accros-hebdo.mjs). Une semaine compte pour le mois et l'année de son mardi de FIN. */
+function vueAccrosHebdo(AH, an, mo){
+  if (!AH || !AH.semaines || !AH.semaines.length) return '';
+  var sem = [];
+  AH.semaines.slice().reverse().forEach(function(w){
+    for (var i = 0; i < w.r.length; i++) if (nrm(w.r[i][0]) === SEL) { sem.push({ w:w, l:w.r[i] }); break; }
+  });
+  if (!sem.length) return '';
+  var h = '<h2 class="sec">⭐ LesAccrosHebdo</h2>';
+  var garde = sem.filter(function(s){ return (!an || s.w.f.slice(0,4) === String(an)) && (!mo || +s.w.f.slice(5,7) === +mo); });
+  if (!garde.length) return h + '<div class="mut" style="font-size:.85rem">Aucune semaine jouée sur cette période ('+sem.length+' en tout).</div>';
+  var jm = function(j){ return j.slice(8)+'/'+j.slice(5,7); };
+  var pc = function(x){ return (Math.round(x * 100) / 100).toFixed(2).replace('.', ',') + ' %'; };
+  var er = function(n){ return n + '<sup>' + (n === 1 ? 'er' : 'e') + '</sup>'; };
+  var pts = 0, somme = 0, meilleur = null;
+  var lignes = garde.map(function(s){
+    var l = s.l; pts += l[3]; somme += l[2];
+    if (meilleur === null || l[1] < meilleur) meilleur = l[1];
+    return '<tr><td>'+jm(s.w.d)+' → '+jm(s.w.f)+'/'+s.w.f.slice(0,4)+'</td>'+
+      '<td><span class="cellr">'+l[1]+'<span class="mut" style="font-weight:400">/'+s.w.n+'</span></span></td>'+
+      '<td>'+pc(l[2])+'</td><td><span class="cellr">'+l[3]+'</span></td></tr>';
+  }).join('');
+  var annees = {}; garde.forEach(function(s){ annees[s.w.a] = true; });
+  var ann = Object.keys(annees).sort().reverse().map(function(a){
+    var L = (AH.annees && AH.annees[a]) || [];
+    for (var i = 0; i < L.length; i++) if (nrm(L[i][0]) === SEL)
+      return 'Classement de l\'année '+a+' : <b>'+er(L[i][1])+'</b> sur '+L.length+' ('+L[i][2]+' pt'+(L[i][2] > 1 ? 's' : '')+', '+L[i][3]+' semaine'+(L[i][3] > 1 ? 's' : '')+', moyenne '+pc(L[i][4])+')';
+    return '';
+  }).filter(Boolean);
+  return h + '<div class="tblwrap"><table><thead><tr><th>Semaine</th><th>Place</th><th>%</th><th>Points</th></tr></thead><tbody>' + lignes +
+    '<tr class="total"><td>Sur la période</td><td><span class="cellr">meilleur '+er(meilleur)+'</span></td>'+
+    '<td>moyenne '+pc(somme / garde.length)+'</td><td><span class="cellr">'+pts+'</span><span class="cells">'+garde.length+' semaine'+(garde.length > 1 ? 's' : '')+'</span></td></tr></tbody></table></div>' +
+    (ann.length ? '<p style="font-size:.85rem;margin-top:8px">'+ann.join('<br>')+'</p>' : '') +
+    '<p class="mut" style="font-size:.78rem;margin-top:6px">Points de la semaine = nombre de joueurs − place + 1 ; année = somme des points.</p>';
 }
 
 function vueQuintes(an){
