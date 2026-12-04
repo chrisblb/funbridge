@@ -70,7 +70,6 @@ td.nj .nt{margin:0;font-size:10px;font-style:normal;}
 .nav-d button{padding:8px 14px;border:1px solid var(--g);border-radius:8px;background:#fff;color:var(--g);font:inherit;font-size:13px;font-weight:600;cursor:pointer;}
 .nav-d button:disabled{opacity:.3;cursor:default;}
 </style>
-<script src="barre-haut.js" defer></script>   <!-- 02/12/2026 : barre de défilement des tableaux en haut -->
 </head>
 <body>
 <header>
@@ -210,7 +209,7 @@ td.nj .nt{margin:0;font-size:10px;font-style:normal;}
 /* ═══ RÈGLE DES 13 MEILLEURES (décision de Christiane, 24/11/2026) ═══ */
 const QHC = QuinteHebdoCalcul;   // le calcul (2 plus mauvaises donnes effacées si négatives, non jouées, cumul) : fichier quinte-hebdo-calcul.js du dossier tournois
 const moisDe = t => QHC.moisDeSemaine(t.jour);   // mois auquel compte une semaine : celui de son jeudi de FIN (25/11/2026)
-const MOI = 'chrisblb';
+const MOI = null;   // page publique : personne n'est surligné
 /* ════════════════════════════════════════════════════ */
 const COUL = { C: '♣', D: '♦', H: '♥', S: '♠', N: 'SA' };
 const POS = { N: 'Nord', S: 'Sud', E: 'Est', W: 'Ouest', '': '' };
@@ -238,7 +237,9 @@ const vulnerable = (vul, st) => vul === 'A' || (vul === 'N' && (st === 'N' || st
 const COUL_V = (vul, st) => vulnerable(vul, st) ? '#c62828' : '#2e7d32';
 const rang = r => r >= 1 && r <= 3 ? `<span class="b${r}">${r}</span>` : r;
 const mainDe = (d, st) => d.mains[st] || (st === 'W' ? d.mains.O : '');
-const nomT = t => 'Semaine du ' + JJMM(t.jour);
+/* 03/12/2026 (Christiane) : « Semaine du jeudi 26/11 au mercredi 02/12 », comme les 3 Clés. */
+const FIN_T = j => { const d = new Date(j + 'T12:00'); d.setDate(d.getDate() + 6); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const nomT = t => `Semaine du ${DATE(t.jour, { weekday: 'long' })} ${JJMM(t.jour)} au ${DATE(FIN_T(t.jour), { weekday: 'long' })} ${JJMM(FIN_T(t.jour))}`;
 
 let PER = null, TOURS = [], vue = null, T = null, onglet = 'classement', cherche = '', tri = null, ROWS = [], COLS = [];
 /* Page publique (quinte-hebdo-page-publique.mjs) : l'index est toujours relu ; une semaine déjà vue reste dans le navigateur. */
@@ -318,7 +319,7 @@ function marquer() {
     + PER.annees.map(y => bt('annee:' + y, '📅 Année ' + y, vue.type === 'annee' && vue.cle === y)).join('')
     + PER.mois.map(x => bt('mois:' + x, NOM_MOIS(x), x === m)).join('') + '</div>';
   if (m) h += `<div class="rang"><span class="lab">Semaines</span>` + bt('mois:' + m, '🏆 Classement du mois', vue.type === 'mois')
-    + TOURS.map((t, i) => moisDe(t) === m ? [t.jour, bt('t:' + i, JJMM(t.jour), vue.type === 'tournoi' && vue.cle === i)] : null)
+    + TOURS.map((t, i) => moisDe(t) === m ? [t.jour, bt('t:' + i, nomT(t), vue.type === 'tournoi' && vue.cle === i)] : null)
       .filter(Boolean).sort((a, b) => a[0].localeCompare(b[0])).map(x => x[1]).join('') + '</div>';
   if (vue.type === 'tournoi') h += '<div class="rang"><span class="lab">Donnes</span>' + bt('d:classement', '🏆 Classement', onglet === 'classement')
     + T.donnes.map(d => bt('d:' + d.n, d.n, onglet === d.n)).join('') + '</div>';
@@ -387,10 +388,11 @@ function lignes() {
   if (tri) { const num = C.find(c => c[0] === tri.col)[2];
     L = L.slice().sort((a, b) => { const x = a[tri.col], y = b[tri.col], vx = x == null || x === '', vy = y == null || y === '';
       if (vx !== vy) return vx ? 1 : -1; return (vx ? 0 : num ? x - y : String(x).localeCompare(String(y), 'fr')) * tri.sens; }); }
-  $('corps').innerHTML = L.map(x => `<tr class="${x.p === MOI ? 'moi' : x.efface === 'oui' ? 'efface' : ''}">` + C.map(([k, , n]) => {
+  const fav = ROWS.find(x => x.p === MOI);   /* 03/12/2026 : ma ligne en tête, quels que soient le tri et la recherche */
+  $('corps').innerHTML = (fav ? [fav] : []).concat(L).map((x, i) => `<tr class="${fav && i === 0 ? 'fav' : x.p === MOI ? 'moi' : x.efface === 'oui' ? 'efface' : ''}">` + C.map(([k, , n]) => {
     let v = x[k];
     if (k === 'r' || k === 'rangSans') return `<td class="rk">${k === 'r' ? rang(v) : v}</td>`;
-    if (k === 'p') v = esc(v);
+    if (k === 'p') v = (fav && i === 0 ? '⭐ ' : '') + esc(v);
     else if (k === 'c') v = x.c ? contrat(x.c) : '<i>non jouée</i>';
     else if (k === 'd') v = POS[x.d] || '';
     else if (k === 'e') v = entame(x.e);

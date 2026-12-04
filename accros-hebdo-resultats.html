@@ -49,13 +49,18 @@ tr.trouve td{background:rgba(240,196,110,.22)}
 (function(){
 var T = {"semaines":[],"annees":{}};
 var vue = 'sem', EN = false;
+var MOI = null;   /* 03/12/2026 : ma ligne en tête, collée sous les titres — version du NUC seulement */
+function epingler(out){ if (!MOI) return; var tb = out.querySelector('tbody'); if (!tb) return;
+  var l = [].filter.call(tb.rows, function(r){ var j = r.querySelector('td.j'); return j && j.textContent.trim().toLowerCase() === MOI; })[0]; if (!l) return;
+  var c = l.cloneNode(true); c.className = 'fav'; var j = c.querySelector('td.j'); j.textContent = '⭐ ' + j.textContent; tb.insertBefore(c, tb.firstChild); }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function jm(j){ return j.slice(8,10) + '/' + j.slice(5,7); }
 function pc(x){ return (Math.round(x * 100) / 100).toFixed(2).replace('.', EN ? '.' : ',') + ' %'; }
 function tx(fr, en){ return EN ? en : fr; }
+function nj(j){ var d = new Date(j + 'T12:00').getDay(); return EN ? ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][d] : ['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'][d]; }
 function remplir(){
   var s = document.getElementById('choix'), opts;
-  if (vue === 'sem') opts = T.semaines.slice().reverse().map(function(w){ return [w.d, tx('Semaine du ', 'Week of ') + jm(w.d) + tx(' au ', ' to ') + jm(w.f) + '/' + w.f.slice(0,4)]; });
+  if (vue === 'sem') opts = T.semaines.slice().reverse().map(function(w){ return [w.d, tx('Semaine du ', 'Week of ') + nj(w.d) + ' ' + jm(w.d) + tx(' au ', ' to ') + nj(w.f) + ' ' + jm(w.f)]; });   /* 03/12/2026 : avec le jour, comme les 3 Clés */
   else opts = Object.keys(T.annees).sort().reverse().map(function(a){ return [a, a]; });
   s.innerHTML = opts.map(function(o){ return '<option value="'+o[0]+'">'+esc(o[1])+'</option>'; }).join('');
   s.style.display = opts.length ? '' : 'none';
@@ -81,6 +86,7 @@ function rendre(){
     h += '</tbody></table></div><p class="mut">' + L.length + tx(' joueurs · ', ' players · ') + nb + tx(' semaine(s) jouée(s)', ' week(s) played') + '</p>';
   }
   out.innerHTML = h;
+  epingler(out);
 }
 [].forEach.call(document.querySelectorAll('.onglet[data-v]'), function(b){
   b.onclick = function(){ vue = b.getAttribute('data-v');
