@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tournoi des 3 Clés – Résultats</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#1d5e3a;--gl:#e6f2ea;--gm:#2e8050;--b:#d3e5d9;--bg:#f6faf7;--mu:#666;--tx:#1a1a1a;--red:#b3261e;--ok:#1f7a3a;--moi:#fff1b8;--warn:#8a5a00;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"DM Sans",sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;}
+header{background:var(--g);color:#fff;padding:48px 16px 18px;text-align:center;position:relative;}
+header h1{font-family:"Playfair Display",serif;font-size:clamp(22px,5vw,34px);}
+header p{font-size:13px;opacity:.85;margin-top:4px;}
+.retour{position:absolute;left:12px;top:12px;color:#fff;text-decoration:none;font-size:14px;background:rgba(255,255,255,.15);border-radius:8px;padding:5px 10px;}
+.regle{display:inline-block;margin-top:10px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:6px 12px;font-size:12px;line-height:1.5;max-width:720px;}
+.ct{padding:16px;max-width:900px;margin:0 auto;}
+.outils{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.outils button{border:none;border-radius:8px;padding:8px 12px;font:600 14px "DM Sans",sans-serif;cursor:pointer;color:#fff;background:#3b6ea5;}
+.outils .jaune{background:#c9a84c;color:#2b2100;}.outils .vert{background:var(--gm);}.outils .rouge{background:#fff;color:var(--red);border:2px solid var(--red);}
+.outils button.on{outline:3px solid #ffd54f;}
+.onglets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.onglets button{flex:1;min-width:90px;border:2px solid var(--g);background:#fff;color:var(--g);border-radius:8px;padding:8px;font:600 14px "DM Sans",sans-serif;cursor:pointer;}
+.onglets button.on{background:var(--g);color:#fff;}
+.barre{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
+select{border:2px solid var(--g);border-radius:8px;padding:7px 10px;font:15px "DM Sans",sans-serif;background:#fff;max-width:100%;}
+.btn{border:none;background:var(--g);color:#fff;border-radius:8px;padding:8px 14px;font:600 14px "DM Sans",sans-serif;cursor:pointer;}
+.btn.gris{background:#e4e4e4;color:#333;}
+.mc{font-size:13px;color:var(--mu);margin-bottom:6px;}
+.ts{overflow:auto;max-height:72vh;border:1px solid var(--b);border-radius:8px;background:#fff;}
+table{width:100%;border-collapse:collapse;font-size:14px;}
+th{background:var(--g);color:#fff;padding:8px 10px;text-align:left;font-weight:600;font-size:12px;white-space:nowrap;position:sticky;top:0;}
+td{padding:7px 10px;border-bottom:1px solid var(--b);white-space:nowrap;}
+td.num,th.num{text-align:center;font-family:"DM Mono",monospace;}
+td.rk{text-align:center;font-weight:600;width:56px;}
+tr.moi td{background:var(--moi);font-weight:600;}
+td.neg{color:var(--red);}
+.b1,.b2,.b3{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-weight:700;font-size:13px;color:#fff;}
+.b1{background:#c9a84c;}.b2{background:#a0a0a0;}.b3{background:#b87333;}
+.nt{font-size:12px;color:var(--mu);line-height:1.5;margin-top:10px;}
+.vide{color:var(--mu);padding:30px 0;text-align:center;}
+.carte{background:#fff;border:1px solid var(--b);border-radius:10px;padding:14px;margin-bottom:12px;}
+.carte h3{color:var(--g);font-size:16px;margin-bottom:8px;font-family:"Playfair Display",serif;}
+.depot{border:2px dashed #3b6ea5;border-radius:10px;padding:26px 12px;text-align:center;cursor:pointer;color:#333;background:#f4f7fb;}
+.depot.survol{background:#e3ecf7;}
+.depot b{color:#1d3f6e;}
+.resume div{padding:4px 0;font-size:14px;}
+.ok{color:var(--ok);}.ko{color:var(--red);}.av{color:var(--warn);}
+.x{border:none;background:none;color:var(--red);font-size:18px;cursor:pointer;}
+.message{background:#f3efe6;border-radius:10px;padding:10px;margin-bottom:12px;}
+.message textarea{width:100%;height:260px;border:1px solid #cfc6b3;border-radius:6px;padding:8px;font:13px "DM Mono",monospace;background:#fff;resize:vertical;}
+.message .barre{margin:8px 0 0;}
+.ts table{width:auto;min-width:100%;}
+.ts td.fg,.ts th.fg{position:sticky;left:0;z-index:1;background:#fff;min-width:56px;width:56px;}
+.ts td.fg2,.ts th.fg2{position:sticky;left:56px;z-index:1;background:#fff;box-shadow:1px 0 0 var(--b);}
+.ts th.fg,.ts th.fg2{background:var(--g);z-index:3;}
+tr.moi td.fg,tr.moi td.fg2{background:var(--moi);}
+.ts th.l2{top:var(--h1,0);}
+.ts th.tr{cursor:pointer;user-select:none;}
+.ts th.tr.num{text-align:center;}
+.ts th .fl{opacity:.6;font-size:11px;}
+.ts th.grp{text-align:center;border-left:2px solid #fff;}
+td.tiret{color:#bbb;}
+td.st,th.st{background:var(--gl);}
+.ts th.st{background:#2e6b47;}
+td.bl,th.bl{border-left:2px solid var(--b);}
+td.tot{font-weight:700;color:var(--g);}
+td.dp{color:#555;}
+.chips{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap;}
+.chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:5px 12px;min-width:84px;}
+.chip b{display:block;font:600 18px "DM Mono",monospace;}
+.chip span{font-size:10px;letter-spacing:.08em;text-transform:uppercase;opacity:.8;}
+.cherche{border:2px solid var(--b);border-radius:8px;padding:7px 10px;font:15px "DM Sans",sans-serif;min-width:150px;flex:1;max-width:260px;}
+.aller{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--mu);margin-bottom:8px;}
+.aller button{border:1px solid var(--b);background:#fff;border-radius:6px;padding:4px 10px;font:13px "DM Mono",monospace;cursor:pointer;}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔑 Tournoi des 3 Clés</h1>
+  <p>Tournoi de benoit verjans · 20 donnes en IMP · du mercredi au lundi soir</p>
+  <div class="regle">Le total IMP de la semaine compte ; <b>négatif, il compte 0</b> · Mois, trimestre et année = somme des semaines · une semaine compte pour le mois de son mercredi</div>
+  <div class="chips" id="chips"></div>
+</header>
+<div class="ct">
+  <div class="outils" id="outils"></div>
+  <div id="outil"></div>
+  <div class="onglets" id="onglets">
+    <button data-o="semaine" class="on">Semaine</button><button data-o="mois">Mois</button><button data-o="trimestre">Trimestre</button><button data-o="annee">Année</button>
+  </div>
+  <div id="contenu"><div class="vide">Chargement…</div></div>
+</div>
+<input type="file" id="fCsv" accept=".csv,text/csv" multiple hidden>
+<input type="file" id="fJson" accept=".json,application/json" hidden>
+<script>
+
+(function (racine) {
+  'use strict';
+  const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  const r2 = (x) => Math.round(x * 100) / 100;
+  const cle = (p) => String(p || '').normalize('NFC').replace(/\s+/g, '').toLowerCase();
+
+  
+  const versDate = (j) => new Date(j + 'T12:00:00Z');
+  const versJour = (d) => d.toISOString().slice(0, 10);
+  const plusJours = (j, n) => versJour(new Date(versDate(j).getTime() + n * 864e5));
+  
+  function mercredi(j) { const js = versDate(j).getUTCDay(); return plusJours(j, -((js - 3 + 7) % 7)); }
+  const JJMM = (j) => j.slice(8, 10) + '/' + j.slice(5, 7);
+  const periodes = (m) => ({ mois: m.slice(0, 7), trimestre: m.slice(0, 4) + '-T' + (Math.floor((+m.slice(5, 7) - 1) / 3) + 1), annee: m.slice(0, 4) });
+  const TYPES = { mois: 'mensuel', trimestre: 'trimestriel', annee: 'annuel' };
+  function nomPeriode(type, k) {
+    if (type === 'mois') return MOIS[+k.slice(5, 7) - 1] + ' ' + k.slice(0, 4);
+    if (type === 'trimestre') return ['1er', '2e', '3e', '4e'][+k.slice(-1) - 1] + ' trimestre ' + k.slice(0, 4);
+    return 'année ' + k;
+  }
+  const nomSemaine = (m) => `du mercredi ${JJMM(m)} au lundi ${JJMM(plusJours(m, 5))}`;
+
+  
+  function classer(liste) {
+    const t = liste.slice().sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), 'fr', { sensitivity: 'base' }));
+    let rang = 0;
+    return t.map(([p, v], i) => { if (!i || v !== t[i - 1][1]) rang = i + 1; return { rang, p, v }; });
+  }
+
+  
+  function reconnaitre(base) {
+    const alias = {};
+    for (const [de, vers] of Object.entries((base && base.alias) || {})) alias[cle(de)] = cle(vers);
+    return (p) => { const k = cle(p); return alias[k] || k; };
+  }
+  
+  function nomsAffiches(base) {
+    const id = reconnaitre(base), noms = {};
+    const D = (base && base.depart) || {};
+    for (const t of ['annuel', 'trimestriel', 'mensuel']) for (const l of Object.values(D[t] || {})) for (const [p] of l) if (!noms[id(p)]) noms[id(p)] = p;
+    for (const m of Object.keys((base && base.semaines) || {}).sort()) for (const [p] of base.semaines[m].joueurs || []) noms[id(p)] = p;
+    return (p) => noms[id(p)] || p;
+  }
+
+  const semainesTriees = (base) => Object.keys((base && base.semaines) || {}).sort();
+
+  
+  function classementSemaine(base, m) {
+    const S = base.semaines[m];
+    if (!S) return [];
+    const nom = nomsAffiches(base);
+    return classer(S.joueurs.map(([p, v]) => [nom(p), r2(v)])).map(x => ({ ...x, points: Math.max(0, x.v) }));
+  }
+
+  
+  function semainesDe(base, type, k) {
+    const D = base.depart || {}, dep = D[TYPES[type]] && D[TYPES[type]][k];
+    return semainesTriees(base).filter(m => periodes(m)[type] === k && !(dep && D.derniereSemaine && m <= D.derniereSemaine));
+  }
+
+  
+  function cumul(base, type, k) {
+    const id = reconnaitre(base), nom = nomsAffiches(base), tot = {};
+    const D = base.depart || {}, dep = D[TYPES[type]] && D[TYPES[type]][k];
+    for (const [p, v] of dep || []) tot[id(p)] = (tot[id(p)] || 0) + v;
+    const sem = semainesDe(base, type, k);
+    for (const m of sem) for (const [p, v] of base.semaines[m].joueurs) tot[id(p)] = (tot[id(p)] || 0) + Math.max(0, v);
+    return { rows: classer(Object.entries(tot).map(([c, v]) => [nom(c), r2(v)])), semaines: sem, depart: !!dep };
+  }
+
+  
+  function detail(base, type, k) {
+    const id = reconnaitre(base), c = cumul(base, type, k), D = base.depart || {}, dep = D[TYPES[type]] && D[TYPES[type]][k];
+    const par = {};
+    for (const x of c.rows) par[id(x.p)] = { ...x, dep: null, w: {}, n: 0 };
+    for (const [p, v] of dep || []) { const o = par[id(p)]; if (o) o.dep = r2((o.dep || 0) + v); }
+    for (const m of c.semaines) for (const [p, v] of base.semaines[m].joueurs) {
+      const o = par[id(p)]; if (o) { o.w[m] = r2((o.w[m] || 0) + Math.max(0, v)); o.n++; }
+    }
+    return { depart: c.depart, semaines: c.semaines, rows: c.rows.map(x => par[id(x.p)]) };
+  }
+
+  
+  const lignesAffichees = (type, rows) => rows;
+
+  
+  function listePeriodes(base, type) {
+    const s = new Set(semainesTriees(base).map(m => periodes(m)[type]));
+    for (const k of Object.keys(((base.depart || {})[TYPES[type]]) || {})) s.add(k);
+    return [...s].sort().reverse();
+  }
+
+  
+  function semaineDepuisDonnes(F) {
+    const tot = {}, nom = {};
+    for (const d of F.donnes || []) for (const j of d.joueurs || []) { const k = cle(j.p); nom[k] = nom[k] || j.p; tot[k] = (tot[k] || 0) + (+j.i || 0); }
+    return Object.keys(tot).map(k => [nom[k], r2(tot[k])]);
+  }
+
+  
+  function lireCsv(texte) {
+    const lignes = String(texte || '').replace(/^﻿/, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (!lignes.length || !/^RANK;NICKNAME;RESULT/i.test(lignes[0])) throw new Error('ce n\'est pas un CSV de Funbridge (1re ligne attendue : RANK;NICKNAME;RESULT;SERIE)');
+    const out = [];
+    for (const l of lignes.slice(1)) {
+      const c = l.split(';'), v = parseFloat(String(c[2] || '').replace(',', '.'));
+      if (!c[1] || !Number.isFinite(v)) throw new Error('ligne illisible : ' + l);
+      out.push([c[1].trim(), r2(v)]);
+    }
+    if (!out.length) throw new Error('aucun joueur dans le fichier');
+    return out;
+  }
+  
+  function semaineDuNom(nomFichier) { const m = String(nomFichier || '').match(/(\d{4}-\d{2}-\d{2})\.csv$/i); return m ? mercredi(m[1]) : null; }
+
+  
+  function texteMessage(base, m, moi = null) {
+    const P = periodes(m), id = reconnaitre(base);
+    
+    const tab = (rows, col) => {
+      const lr = Math.max(1, ...rows.map(x => String(x.rang).length)), ln = Math.max(3, ...rows.map(x => String(x.p).length));
+      const lv = Math.max(col.length, ...rows.map(x => String(Math.round(x.v)).length));
+      const ligne = (a, b, c) => `${String(a).padStart(lr)}  ${String(b).padEnd(ln)}  ${String(c).padStart(lv)}`;
+      return [ligne('', 'Nom', col), ...rows.map(x => ligne(x.rang, x.p, Math.round(x.v)))].join('\n');
+    };
+    const sem = classementSemaine(base, m), moiS = sem.find(x => id(x.p) === id(moi));
+    const bloc = (type, titre) => { const c = cumul(base, type, P[type]); return `Classement ${titre} (${nomPeriode(type, P[type])})\n${tab(lignesAffichees(type, c.rows), 'IMP')}`; };
+    const vainqueurs = sem.filter(x => x.rang === 1).map(x => x.p).join(' et ');
+    return `TOURNOI DES 3 CLÉS — semaine ${nomSemaine(m)}\n\n`
+      + `${sem.length} joueurs. Vainqueur de la semaine : ${vainqueurs} (${Math.round(sem[0] ? sem[0].v : 0)} IMP).\n`
+      + (moiS ? `Moi : ${moiS.rang}e sur ${sem.length}, ${Math.round(moiS.v)} IMP (${Math.round(moiS.points)} point${moiS.points >= 2 ? 's' : ''} au classement).\n` : '')
+      + `Règle : le total IMP de la semaine compte ; négatif, il compte 0.\n\n`
+      + `Classement de la semaine\n${tab(sem, 'IMP')}\n\n`
+      + bloc('annee', 'annuel') + '\n\n' + bloc('trimestre', 'trimestriel') + '\n\n' + bloc('mois', 'mensuel') + '\n';
+  }
+
+  const api = { r2, cle, mercredi, plusJours, JJMM, periodes, nomPeriode, nomSemaine, classer, reconnaitre, nomsAffiches,
+    semainesTriees, classementSemaine, semainesDe, cumul, detail, lignesAffichees, listePeriodes, semaineDepuisDonnes, lireCsv, semaineDuNom, texteMessage };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.TroisClesCalcul = api;
+})(typeof self !== 'undefined' ? self : this);
+
+</script>
+<script>
+
+(function () {
+  var CADRES = '.boite, .defile, .ts, .tw, .defile-tableau';
+  var style = document.createElement('style');
+  style.textContent =
+      '.barre-haut{overflow-x:auto;overflow-y:hidden;margin-bottom:2px;}'
+    + '.barre-haut>div{height:1px;}'
+    + '.barre-haut::-webkit-scrollbar{height:12px;}'
+    + '.barre-haut::-webkit-scrollbar-track{background:#ececec;border-radius:6px;}'
+    + '.barre-haut::-webkit-scrollbar-thumb{background:#a9a9a9;border-radius:6px;}'
+    + '.barre-haut::-webkit-scrollbar-thumb:hover{background:#8c8c8c;}'
+    + '.sans-barre-bas::-webkit-scrollbar{height:0;width:10px;}'
+    + '.sans-barre-bas::-webkit-scrollbar-track{background:transparent;}'
+    + '.sans-barre-bas::-webkit-scrollbar-thumb{background:#a9a9a9;border-radius:5px;}';
+  document.head.appendChild(style);
+
+  var suivis = [];
+  var ro = window.ResizeObserver ? new ResizeObserver(function () { majToutes(); }) : null;
+
+  function maj(o) {
+    var c = o.cadre, b = o.barre;
+    var large = c.clientWidth > 0 && c.scrollWidth > c.clientWidth + 1;
+    b.style.display = large ? '' : 'none';
+    if (!large) return;
+    b.style.width = c.clientWidth + 'px';
+    b.firstChild.style.width = c.scrollWidth + 'px';
+    if (Math.abs(b.scrollLeft - c.scrollLeft) > 1) b.scrollLeft = c.scrollLeft;
+  }
+  function majToutes() {
+    suivis = suivis.filter(function (o) { return o.cadre.isConnected; });
+    suivis.forEach(maj);
+  }
+  function brancher(c) {
+    if (c._barreHaut || !c.querySelector('table')) return;
+    var b = document.createElement('div');
+    b.className = 'barre-haut';
+    b.appendChild(document.createElement('div'));
+    c.parentNode.insertBefore(b, c);
+    c.classList.add('sans-barre-bas');
+    var o = { cadre: c, barre: b };
+    c._barreHaut = o;
+    
+    b.addEventListener('scroll', function () { if (Math.abs(c.scrollLeft - b.scrollLeft) > 1) c.scrollLeft = b.scrollLeft; });
+    c.addEventListener('scroll', function () { if (Math.abs(b.scrollLeft - c.scrollLeft) > 1) b.scrollLeft = c.scrollLeft; });
+    suivis.push(o);
+    if (ro) { ro.observe(c); var t = c.querySelector('table'); if (t) ro.observe(t); }
+    maj(o);
+  }
+  var prevu = false;
+  function chercher() {
+    prevu = false;
+    Array.prototype.forEach.call(document.querySelectorAll(CADRES), brancher);
+    majToutes();
+  }
+  function plusTard() { if (!prevu) { prevu = true; requestAnimationFrame(chercher); } }
+
+  function demarrer() {
+    chercher();
+    new MutationObserver(function (ms) {
+      for (var i = 0; i < ms.length; i++) if (ms[i].target.className !== 'barre-haut') { plusTard(); return; }
+    }).observe(document.body, { childList: true, subtree: true });
+    window.addEventListener('resize', plusTard);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', demarrer); else demarrer();
+})();
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js" defer></script>   <!-- export Excel, comme Retraités -->
+<script>
+const C = window.TroisClesCalcul, API = 'trois-cles/donnees.json', MOI = null;   // page publique : personne n'est surligné
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = v => (Math.round(v * 100) / 100).toLocaleString('fr-FR');
+const rang = r => r >= 1 && r <= 3 ? `<span class="b${r}">${r}</span>` : r;
+const estMoi = p => C.cle(p) === MOI;
+const nbSem = () => Object.keys(BASE.semaines).length;
+const sems = n => n + ' semaine' + (n > 1 ? 's' : '');
+let BASE = null, onglet = 'semaine', outil = null, choix = {}, msgOuvert = false, resumeImport = '';
+let detailSem = true, tri = { k: 'rang', s: 1 }, cherche = '';   // tableaux Mois / Trimestre / Année (comme Retraités)
+
+async function charger() {
+  const r = await fetch(API, { cache: 'no-store' });
+  if (!r.ok) throw new Error('résultats indisponibles (' + r.status + ')');
+  BASE = await r.json(); BASE.semaines = BASE.semaines || {};
+}
+async function enregistrer(corps) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps || BASE) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.ok) throw new Error(r.status === 409 ? 'la base a changé ailleurs : la page va se recharger' : 'enregistrement refusé');
+}
+
+/* Télécharger un fichier : iPhone/iPad par la feuille de partage ({files:[file]} seulement), sinon téléchargement. */
+async function telecharger(nom, texte, type) {
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios && navigator.share && navigator.canShare) {
+    const f = new File([texte], nom, { type });
+    if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([texte], { type: 'application/octet-stream' }));
+  a.download = nom; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(a.href), 500);
+}
+const horodatage = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}-${p(d.getHours())}h${p(d.getMinutes())}`; };
+
+function tableau(rows, cols) {
+  if (!rows.length) return '<div class="vide">Aucun joueur.</div>';
+  return `<div class="ts"><table><thead><tr>${cols.map(c => `<th class="${c.cl || ''}">${c.t}</th>`).join('')}</tr></thead><tbody>`
+    + rows.map(x => `<tr class="${x.p && estMoi(x.p) ? 'moi' : ''}">${cols.map(c => c.f(x)).join('')}</tr>`).join('') + '</tbody></table></div>';
+}
+
+/* ── Les classements ── */
+function vueSemaine() {
+  const toutes = C.semainesTriees(BASE).reverse();
+  if (!toutes.length) return '<div class="vide">Aucune semaine pour l\'instant. Les résultats arrivent chaque semaine.</div>';
+  const ans = [...new Set(toutes.map(m => m.slice(0, 4)))];
+  const an = ans.includes(choix.anSem) ? choix.anSem : (choix.semaine && BASE.semaines[choix.semaine] ? choix.semaine.slice(0, 4) : ans[0]);
+  const sem = toutes.filter(m => m.slice(0, 4) === an);
+  const m = choix.semaine && sem.includes(choix.semaine) ? choix.semaine : sem[0];
+  const rows = C.classementSemaine(BASE, m), S = BASE.semaines[m], moi = rows.find(x => estMoi(x.p));
+  const cols = [COLONNE_RANG(), COLONNE_NOM(),
+    { h: th('IMP', 'v', 'num'), e: 'IMP', xv: x => x.v, f: x => `<td class="num ${x.v < 0 ? 'neg' : ''}">${fmt(x.v)}</td>` },
+    { h: th('Compté', 'pts', 'num'), e: 'Compté', xv: x => x.points, f: x => `<td class="num">${fmt(x.points)}</td>` }];
+  EXPORT = { nom: '3-cles-semaine-' + m, feuille: 'Semaine ' + C.JJMM(m).replace('/', '-'), cols, rows };
+  return `<div class="barre">${ans.length > 1 ? `<select id="selAn">${ans.map(a => `<option value="${a}" ${a === an ? 'selected' : ''}>${a}</option>`).join('')}</select>` : ''}
+      <select id="sel">${sem.map(k => `<option value="${k}" ${k === m ? 'selected' : ''}>Semaine ${C.nomSemaine(k)}</option>`).join('')}</select>
+      ${BASE.images && BASE.images.semaine === m ? BASE.images.fichiers.map(f => `<a class="btn" style="text-decoration:none" href="trois-cles/images/${f.f}" download>🖼 ${f.t}</a>`).join('') : ''}</div>
+    ${msgOuvert ? `<div class="message"><textarea id="msgTxt" readonly>${esc(C.texteMessage(BASE, m, MOI))}</textarea>
+      <div class="barre"><button class="btn" id="msgCopier">📋 Copier</button><button class="btn" id="msgTxtDl">💾 Télécharger .txt</button><button class="btn gris" id="msgFermer">Fermer</button></div></div>` : ''}
+    <div class="barre"><input id="cherche" class="cherche" type="search" placeholder="Rechercher…" value="${esc(cherche)}"><button class="btn" id="btnExport">📥 Exporter la semaine</button></div>
+    <div class="mc">${rows.length} joueurs${moi ? ` · moi : ${moi.rang}e, ${fmt(moi.v)} IMP` : ''} · ${S.source === 'csv' ? 'importée du CSV de Funbridge' : 'lue sur Funbridge (20 donnes)'}</div>
+    ${tableTri(rows, cols, '<tr>' + cols.map(c => c.h).join('') + '</tr>')}
+    <div class="nt">« Compté » = ce qui entre au classement (0 si la semaine est négative). Les boutons 🖼 donnent les images des classements, à joindre dans Funbridge.</div>`;
+}
+
+/* Outils communs des tableaux triables (Semaine, Mois, Trimestre, Année). */
+let EXPORT = null;   // ce que « Exporter » met dans le fichier Excel : le tableau affiché (colonnes et tri), sans la recherche
+function th(t, k, cl = '', plus = '') {
+  const fl = tri.k === k ? (tri.s > 0 ? ' ▲' : ' ▼') : ' ⇅';
+  return `<th class="tr ${cl}" data-k="${k}" ${plus}>${t}<span class="fl">${fl}</span></th>`;
+}
+const COLONNE_RANG = () => ({ h: th('Rang', 'rang', 'fg'), e: 'Rang', xv: x => x.rang, f: x => `<td class="rk fg">${rang(x.rang)}</td>` });
+const COLONNE_NOM = () => ({ h: th('Joueur', 'p', 'fg2'), e: 'Joueur', xv: x => x.p, f: x => `<td class="fg2">${esc(x.p)}</td>` });
+function trier(rows) {
+  return rows.slice().sort((a, b) => {
+    const va = valeurTri(a, tri.k), vb = valeurTri(b, tri.k);
+    return (va < vb ? -1 : va > vb ? 1 : 0) * tri.s || a.rang - b.rang;
+  });
+}
+function tableTri(rows, cols, tete) {
+  if (!rows.length) return '<div class="vide">Aucun joueur.</div>';
+  if (EXPORT) EXPORT.rows = trier(rows);
+  const fav = rows.find(x => x.p && estMoi(x.p));
+  const corps = (fav ? `<tr class="fav" data-c="">${cols.map(c => c.f(fav)).join('')}</tr>`.replace('<td class="fg2">', '<td class="fg2">⭐ ') : '')
+    + trier(rows).map(x => `<tr class="${estMoi(x.p) ? 'moi' : ''}" data-c="${esc(C.cle(x.p))}">${cols.map(c => c.f(x)).join('')}</tr>`).join('');
+  return `<div class="ts" id="ts"><table><thead id="tete">${tete}</thead><tbody>${corps}</tbody></table></div>`;
+}
+async function exporterExcel() {
+  if (typeof ExcelJS === 'undefined') return alert('Excel est encore en cours de chargement : réessaie dans un instant.');
+  if (!EXPORT || !EXPORT.rows.length) return alert('Rien à exporter.');
+  const wb = new ExcelJS.Workbook(); wb.creator = 'Tournoi des 3 Clés';
+  const ws = wb.addWorksheet(EXPORT.feuille.slice(0, 31));
+  const t = ws.addRow(EXPORT.cols.map(c => c.e));
+  t.eachCell(c => { c.font = { name: 'Arial', bold: true, size: 9 }; c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD9D9D9' } }; c.alignment = { horizontal: 'center', vertical: 'middle', wrapText: true }; c.border = { top: { style: 'thin' }, bottom: { style: 'thin' }, left: { style: 'thin' }, right: { style: 'thin' } }; });
+  for (const x of EXPORT.rows) {
+    const r = ws.addRow(EXPORT.cols.map(c => { const v = c.xv(x); return v == null ? null : v; }));
+    r.eachCell(c => { c.font = { name: 'Arial', size: 9, bold: estMoi(x.p) }; c.alignment = { horizontal: 'center' }; if (estMoi(x.p)) c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF1B8' } }; });
+    r.getCell(2).alignment = { horizontal: 'left' };
+  }
+  ws.columns.forEach((c, i) => { c.width = i === 1 ? 24 : i === 0 ? 7 : Math.max(9, String(EXPORT.cols[i].e).length + 2); });
+  ws.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: EXPORT.cols.length } };
+  ws.views = [{ state: 'frozen', xSplit: 2, ySplit: 1 }];
+  const buf = await wb.xlsx.writeBuffer();
+  await telecharger(EXPORT.nom + '-' + horodatage() + '.xlsx', buf, 'application/octet-stream');
+}
+const MOIS_COURT = k => { const n = C.nomPeriode('mois', k).split(' ')[0]; return n[0].toUpperCase() + n.slice(1); };
+const sousTotal = (x, mo) => { let t = null; for (const m in x.w) if (m.slice(0, 7) === mo) t = (t || 0) + x.w[m]; return t; };
+function valeurTri(x, k) {
+  if (k === 'rang') return x.rang;
+  if (k === 'p') return C.cle(x.p);
+  if (k === 'dep') return x.dep == null ? -1 : x.dep;
+  if (k === 'n') return x.n;
+  if (k === 'v') return x.v;
+  if (k === 'pts') return x.points;
+  if (k.startsWith('w:')) return x.w[k.slice(2)] == null ? -1 : x.w[k.slice(2)];
+  if (k.startsWith('mo:')) { const t = sousTotal(x, k.slice(3)); return t == null ? -1 : t; }
+  return x.rang;
+}
+const cellPts = (v, cl = '') => v == null ? `<td class="num tiret ${cl}">-</td>` : `<td class="num ${cl}">${fmt(v)}</td>`;
+
+function vuePeriode(type) {
+  const ks = C.listePeriodes(BASE, type);
+  if (!ks.length) return '<div class="vide">Rien pour l\'instant.</div>';
+  const k = choix[type] && ks.includes(choix[type]) ? choix[type] : ks[0];
+  const d = C.detail(BASE, type, k), D = BASE.depart || {};
+  const rows = (type === 'annee' ? d.rows.filter(x => x.v > 0) : d.rows), moi = rows.find(x => estMoi(x.p));
+  const moisDe = [...new Set(d.semaines.map(m => m.slice(0, 7)))];
+  const parMois = mo => d.semaines.filter(m => m.slice(0, 7) === mo);
+  const groupe = type === 'annee';
+
+  /* Les colonnes : h = titre (th), f = cellule, e / xv = titre et valeur dans l'export Excel. */
+  const cols = [COLONNE_RANG(), COLONNE_NOM()];
+  if (d.depart) cols.push({ h: th(`Benoit<br>→ ${C.JJMM(D.derniereSemaine)}`, 'dep', 'num'), e: `Benoit → ${C.JJMM(D.derniereSemaine)}`, xv: x => x.dep, f: x => cellPts(x.dep, 'dp') });
+  const ligne2 = [];
+  if (groupe) {
+    for (const mo of moisDe) {
+      if (detailSem) {
+        const sm = parMois(mo);
+        sm.forEach((m, i) => { ligne2.push(th(C.JJMM(m), 'w:' + m, 'num l2' + (i ? '' : ' bl'), i ? '' : `data-ancre="${mo}"`)); cols.push({ g: mo, e: C.JJMM(m), xv: x => x.w[m], f: x => cellPts(x.w[m], i ? '' : 'bl') }); });
+        ligne2.push(th('S.Total', 'mo:' + mo, 'num l2 st'));
+        cols.push({ g: mo, e: 'Total ' + MOIS_COURT(mo), xv: x => sousTotal(x, mo), f: x => cellPts(sousTotal(x, mo), 'st') });
+      } else cols.push({ h: th(MOIS_COURT(mo), 'mo:' + mo, 'num'), e: MOIS_COURT(mo), xv: x => sousTotal(x, mo), f: x => cellPts(sousTotal(x, mo)) });
+    }
+  } else if (detailSem) {
+    d.semaines.forEach((m, i) => {
+      const prem = i === 0 || m.slice(0, 7) !== d.semaines[i - 1].slice(0, 7);
+      cols.push({ h: th(C.JJMM(m), 'w:' + m, 'num', prem ? `data-ancre="${m.slice(0, 7)}"` : ''), e: C.JJMM(m), xv: x => x.w[m], f: x => cellPts(x.w[m]) });
+    });
+  }
+  cols.push({ h: th('Sem.', 'n', 'num'), e: 'Sem.', xv: x => x.n, f: x => `<td class="num">${x.n}</td>` });
+  cols.push({ h: th('Total ★', 'v', 'num', 'data-ancre="total"'), e: 'Total', xv: x => x.v, f: x => `<td class="num tot">${fmt(x.v)}</td>` });
+  EXPORT = { nom: `3-cles-${type}-${k}${detailSem ? '' : '-resume'}`, feuille: C.nomPeriode(type, k), cols, rows: [] };
+
+  /* En-tête : une ligne, ou deux pour l'année détaillée (le mois au-dessus de ses semaines). */
+  let tete;
+  if (groupe && detailSem && moisDe.length) {
+    const r1 = [];
+    for (const c of cols) {
+      if (!c.g) { r1.push(c.h.replace('<th ', '<th rowspan="2" ')); continue; }
+      if (!r1.includes(c.g)) r1.push(c.g);
+    }
+    tete = '<tr>' + r1.map(c => moisDe.includes(c) ? `<th class="grp" colspan="${parMois(c).length + 1}">${MOIS_COURT(c)}</th>` : c).join('') + '</tr><tr>' + ligne2.join('') + '</tr>';
+  } else tete = '<tr>' + cols.map(c => c.h).join('') + '</tr>';
+
+
+  const avecAller = detailSem && type !== 'mois' && moisDe.length > 1;
+  const aller = avecAller ? `<div class="aller">Aller à : ${moisDe.map(mo => `<button data-aller="${mo}">${MOIS_COURT(mo)}</button>`).join('')}<button data-aller="total">★ Total</button></div>` : '';
+  const note = (d.depart ? `« Benoit » = son classement publié (semaines jusqu'à celle du ${C.JJMM(D.derniereSemaine)} comprise)` : 'Pas de classement de Benoit pour cette période')
+    + (d.semaines.length ? ` ; puis ${sems(d.semaines.length)} : ${d.semaines.map(C.JJMM).join(', ')}.` : ' ; aucune semaine ajoutée depuis.')
+    + ' Dans une semaine : « - » = pas joué, 0 = joué avec un total négatif. « Sem. » = semaines jouées depuis le départ de Benoit.'
+    + (type === 'annee' ? ' Les joueurs à 0 n\'y sont pas listés.' : '');
+  return `<div class="barre"><select id="sel">${ks.map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${C.nomPeriode(type, x)}</option>`).join('')}</select>
+      <input id="cherche" class="cherche" type="search" placeholder="Rechercher…" value="${esc(cherche)}">
+      ${d.semaines.length ? `<button class="btn" id="btnDetail">${detailSem ? '📊 Vue résumée' : '📅 Détail des semaines'}</button>` : ''}
+      <button class="btn" id="btnExport">📥 Exporter</button></div>
+    <div class="mc">${rows.length} joueurs${moi ? ` · moi : ${moi.rang}e, ${fmt(moi.v)} IMP` : ''}</div>
+    ${aller}
+    ${tableTri(rows, cols, tete)}
+    <div class="nt">${note}</div>`;
+}
+function filtrer() {
+  const q = C.cle(cherche);
+  document.querySelectorAll('#ts tbody tr:not(.fav)').forEach(tr => { tr.style.display = !q || tr.dataset.c.includes(q) ? '' : 'none'; });
+}
+function panneau() {
+  if (outil === 'importer') return `<div class="carte"><h3>Importer le CSV de Funbridge</h3>
+      <div class="mc">Fichier : Funbridge-private-tournament-Tournoi des 3 Clés-AAAA-MM-JJ.csv (la date est le mercredi de départ)</div>
+      <div class="depot" id="depot">📂<br><b>Cliquez ou glissez</b> un ou plusieurs fichiers CSV</div>
+      <div class="resume" id="resume">${resumeImport}</div></div>`;
+  if (outil === 'historique') {
+    const toutes = C.semainesTriees(BASE).reverse(), D = BASE.depart || {};
+    const ans = [...new Set(toutes.map(m => m.slice(0, 4)))], an = ans.includes(choix.anHist) ? choix.anHist : ans[0];
+    const sem = toutes.filter(m => m.slice(0, 4) === an);
+    return `<div class="carte"><h3>Historique (${sem.length} semaine${sem.length > 1 ? 's' : ''}${an ? ' en ' + an : ''})</h3>
+      ${ans.length > 1 ? `<div class="barre"><select id="selAnHist">${ans.map(a => `<option value="${a}" ${a === an ? 'selected' : ''}>${a}</option>`).join('')}</select></div>` : ''}
+      ${sem.length ? tableau(sem.map(m => ({ m })), [{ t: 'Semaine', f: x => `<td>${C.nomSemaine(x.m)}</td>` },
+        { t: 'Joueurs', cl: 'num', f: x => `<td class="num">${BASE.semaines[x.m].joueurs.length}</td>` },
+        { t: 'Source', f: x => `<td>${BASE.semaines[x.m].source === 'csv' ? 'CSV' : 'Funbridge'}</td>` },
+        { t: '', f: x => `<td><button class="x" data-m="${x.m}" title="Retirer cette semaine">✕</button></td>` }]) : '<div class="vide">Aucune semaine.</div>'}
+      <div class="nt">Avant ces semaines : ${esc(D.source || 'aucun classement de départ')}.</div></div>`;
+  }
+  return '';
+}
+
+/* Deux semaines identiques : mêmes joueurs, mêmes IMP (majuscules et espaces des pseudos ignorés). */
+const empreinte = l => l.map(([p, v]) => C.cle(p) + '=' + C.r2(v)).sort().join('|');
+async function importer(fichiers) {
+  const lignes = [], ajoutees = [];
+  for (const f of [...fichiers].sort((a, b) => a.name.localeCompare(b.name))) {
+    const nom = esc(f.name);
+    let lu;
+    try { lu = C.lireCsv(await f.text()); } catch (e) { lignes.push(`<div class="ko">❌ ${nom} : ${esc(e.message)}</div>`); continue; }
+    const m = C.semaineDuNom(f.name);
+    if (!m) { lignes.push(`<div class="ko">❌ ${nom} : pas de date AAAA-MM-JJ à la fin du nom, je ne sais pas à quelle semaine le ranger</div>`); continue; }
+    if (BASE.semaines[m]) { lignes.push(`<div class="av">⚠️ ${nom} : la semaine ${C.nomSemaine(m)} est déjà dans la base — rien ajouté</div>`); continue; }
+    const e = empreinte(lu), pareil = Object.keys(BASE.semaines).find(k => empreinte(BASE.semaines[k].joueurs) === e);
+    if (pareil) { lignes.push(`<div class="av">⚠️ ${nom} : mêmes joueurs et mêmes résultats que la semaine ${C.nomSemaine(pareil)}, déjà dans la base — rien ajouté</div>`); continue; }
+    BASE.semaines[m] = { source: 'csv', ajoute: new Date().toISOString(), fichier: f.name, joueurs: lu };
+    ajoutees.push(m);
+    lignes.push(`<div class="ok">✅ ${nom} : ${lu.length} joueurs, rangé dans la semaine ${C.nomSemaine(m)}</div>`);
+  }
+  if (ajoutees.length) {
+    try { await enregistrer(); choix.semaine = ajoutees[ajoutees.length - 1]; }
+    catch (e) { ajoutees.forEach(m => delete BASE.semaines[m]); lignes.push(`<div class="ko">❌ Rien n'a été enregistré : ${esc(e.message)}</div>`); }
+  }
+  resumeImport = lignes.join('') + (ajoutees.length ? '<div class="nt">Une semaine rangée au mauvais endroit se retire par 📋 Historique › ✕.</div>' : '');
+  afficher();
+}
+
+async function sauvegarder() {
+  const nom = 'trois-cles-sauvegarde-' + horodatage() + '.json';
+  if (!confirm(`La sauvegarde va être téléchargée.\n\nFichier : ${nom}\n(${sems(nbSem())} et les chiffres de départ de Benoit)\n\nVoulez-vous continuer ?`)) return;
+  await telecharger(nom, JSON.stringify(BASE, null, 2), 'application/json');
+}
+
+async function restaurer(f) {
+  let d;
+  try { d = JSON.parse(await f.text()); if (!d || typeof d.semaines !== 'object' || !d.depart) throw new Error(); }
+  catch (e) { return alert('Ce fichier n\'est pas une sauvegarde du Tournoi des 3 Clés.'); }
+  const n = Object.keys(d.semaines).length;
+  if (!confirm(`Restaurer « ${f.name} » ?\n\nLa base actuelle (${sems(nbSem())}) sera REMPLACÉE par celle du fichier (${sems(n)}).`)) return;
+  const garde = BASE; BASE = d;
+  try { await enregistrer(); choix = {}; outil = null; afficher(); alert(`Sauvegarde restaurée : ${sems(n)}.`); }
+  catch (e) { BASE = garde; alert(e.message); }
+}
+
+async function purger() {
+  if (!nbSem()) return alert('Il n\'y a aucune semaine à effacer.');
+  if (!confirm(`Effacer ${nbSem() > 1 ? 'les ' : 'la '}${sems(nbSem())} de la base ?\n\nLes chiffres de départ de Benoit restent (les cumuls repartent d'eux).`)) return;
+  if (!confirm('As-tu fait une sauvegarde (💾 Sauvegarder) ?\n\nOK : effacer les semaines.\nAnnuler : ne rien effacer.')) return;
+  const neuf = { depart: BASE.depart, alias: BASE.alias || {}, semaines: {} };
+  try { await enregistrer({ ...neuf, _purge: true }); BASE = neuf; choix = {}; afficher(); }
+  catch (e) { alert(e.message); }
+}
+function chips() {
+  if (!BASE) return '';
+  const id = C.reconnaitre(BASE), vus = new Set(), D = BASE.depart || {};
+  for (const t of ['annuel', 'trimestriel', 'mensuel']) for (const l of Object.values(D[t] || {})) for (const [p] of l) vus.add(id(p));
+  for (const m in BASE.semaines) for (const [p] of BASE.semaines[m].joueurs) vus.add(id(p));
+  const auj = new Date(), jour = `${auj.getFullYear()}-${String(auj.getMonth() + 1).padStart(2, '0')}-${String(auj.getDate()).padStart(2, '0')}`;
+  const mois = C.nomPeriode('mois', C.periodes(C.mercredi(jour)).mois).split(' ')[0];
+  const chip = (v, l) => `<div class="chip"><b>${v}</b><span>${l}</span></div>`;
+  return chip(vus.size, 'joueurs') + chip(nbSem(), 'semaines') + chip(mois[0].toUpperCase() + mois.slice(1), 'mois en cours');
+}
+
+function afficher() {
+  document.querySelectorAll('#onglets button').forEach(b => b.classList.toggle('on', b.dataset.o === onglet));
+  document.querySelectorAll('#outils button').forEach(b => b.classList.toggle('on', b.dataset.t === outil));
+  $('outil').innerHTML = panneau();
+  EXPORT = null;
+  $('contenu').innerHTML = onglet === 'semaine' ? vueSemaine() : vuePeriode(onglet);
+  $('chips').innerHTML = chips();
+  if ($('selAn')) $('selAn').onchange = e => { choix.anSem = e.target.value; choix.semaine = null; tri = { k: 'rang', s: 1 }; afficher(); };
+  if ($('selAnHist')) $('selAnHist').onchange = e => { choix.anHist = e.target.value; afficher(); };
+  if ($('btnExport')) $('btnExport').onclick = () => exporterExcel().catch(e => alert('Export impossible : ' + e.message));
+  if ($('sel')) $('sel').onchange = e => { choix[onglet] = e.target.value; if (onglet === 'semaine') choix.anSem = e.target.value.slice(0, 4); tri = { k: 'rang', s: 1 }; afficher(); };
+  if ($('cherche')) { $('cherche').oninput = e => { cherche = e.target.value; filtrer(); }; filtrer(); }
+  if ($('btnDetail')) $('btnDetail').onclick = () => { detailSem = !detailSem; if (/^(w|mo):/.test(tri.k)) tri = { k: 'rang', s: 1 }; afficher(); };
+  document.querySelectorAll('#ts th.tr').forEach(t => t.onclick = () => {
+    const k = t.dataset.k;
+    tri = tri.k === k ? { k, s: -tri.s } : { k, s: k === 'rang' || k === 'p' ? 1 : -1 };
+    afficher();
+  });
+  document.querySelectorAll('[data-aller]').forEach(b => b.onclick = () => {
+    const ts = $('ts'), cible = ts && ts.querySelector(`th[data-ancre="${b.dataset.aller}"]`);
+    const fige = ts ? [...ts.querySelectorAll('thead tr:first-child th.fg, thead tr:first-child th.fg2')].reduce((t, e) => t + e.offsetWidth, 0) : 0;
+    if (cible) ts.scrollTo({ left: cible.offsetLeft - fige, behavior: 'smooth' });
+  });
+  if ($('tete') && $('tete').rows.length > 1) $('ts').style.setProperty('--h1', $('tete').rows[0].getBoundingClientRect().height + 'px');
+  if ($('msgBtn')) $('msgBtn').onclick = () => { msgOuvert = !msgOuvert; afficher(); };
+  if ($('msgFermer')) $('msgFermer').onclick = () => { msgOuvert = false; afficher(); };
+  if ($('msgCopier')) $('msgCopier').onclick = async () => {
+    const t = $('msgTxt').value;
+    try { await navigator.clipboard.writeText(t); $('msgCopier').textContent = '✅ Copié'; }
+    catch (e) { $('msgTxt').select(); document.execCommand('copy'); $('msgCopier').textContent = '✅ Copié'; }
+  };
+  if ($('msgTxtDl')) $('msgTxtDl').onclick = () => telecharger('3-cles-message-' + $('sel').value + '.txt', $('msgTxt').value, 'text/plain');
+  const dep = $('depot');
+  if (dep) {
+    dep.onclick = () => $('fCsv').click();
+    dep.ondragover = e => { e.preventDefault(); dep.classList.add('survol'); };
+    dep.ondragleave = () => dep.classList.remove('survol');
+    dep.ondrop = e => { e.preventDefault(); dep.classList.remove('survol'); importer(e.dataTransfer.files); };
+  }
+  document.querySelectorAll('button.x').forEach(b => b.onclick = async () => {
+    const m = b.dataset.m;
+    if (!confirm(`Retirer la semaine ${C.nomSemaine(m)} des classements ?`)) return;
+    const garde = BASE.semaines[m]; delete BASE.semaines[m];
+    try { await enregistrer(); afficher(); } catch (err) { BASE.semaines[m] = garde; alert(err.message); }
+  });
+}
+
+$('fCsv').onchange = e => { if (e.target.files.length) importer(e.target.files); e.target.value = ''; };
+$('fJson').onchange = e => { if (e.target.files[0]) restaurer(e.target.files[0]); e.target.value = ''; };
+document.querySelectorAll('#onglets button').forEach(b => b.onclick = () => { onglet = b.dataset.o; tri = { k: 'rang', s: 1 }; cherche = ''; afficher(); });
+document.querySelectorAll('#outils button').forEach(b => b.onclick = () => {
+  const t = b.dataset.t;
+  if (t === 'sauvegarder') return sauvegarder();
+  if (t === 'restaurer') return $('fJson').click();
+  if (t === 'purger') return purger();
+  outil = outil === t ? null : t; if (t === 'importer') resumeImport = ''; afficher();
+});
+charger().then(afficher).catch(e => { $('contenu').innerHTML = `<div class="vide">${esc(e.message)}</div>`; });
+</script>
+</body>
+</html>
