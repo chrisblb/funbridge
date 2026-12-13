@@ -304,7 +304,6 @@ td.dp{color:#555;}
 })();
 
 </script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js" defer></script>   <!-- export Excel, comme Retraités -->
 <script>
 const C = window.TroisClesCalcul, API = 'trois-cles/donnees.json', MOI = null;   // page publique : personne n'est surligné
 const $ = id => document.getElementById(id);
@@ -361,15 +360,16 @@ function vueSemaine() {
     { h: th('IMP', 'v', 'num'), e: 'IMP', xv: x => x.v, f: x => `<td class="num ${x.v < 0 ? 'neg' : ''}">${fmt(x.v)}</td>` },
     { h: th('Compté', 'pts', 'num'), e: 'Compté', xv: x => x.points, f: x => `<td class="num">${fmt(x.points)}</td>` }];
   EXPORT = { nom: '3-cles-semaine-' + m, feuille: 'Semaine ' + C.JJMM(m).replace('/', '-'), cols, rows };
+  IMAGE = { nom: '3-cles-semaine-' + m, titre: 'Tournoi des 3 Clés – Semaine ' + C.nomSemaine(m), st: `20 donnes IMP · ${rows.length} joueurs`, rows };
   return `<div class="barre">${ans.length > 1 ? `<select id="selAn">${ans.map(a => `<option value="${a}" ${a === an ? 'selected' : ''}>${a}</option>`).join('')}</select>` : ''}
       <select id="sel">${sem.map(k => `<option value="${k}" ${k === m ? 'selected' : ''}>Semaine ${C.nomSemaine(k)}</option>`).join('')}</select>
-      ${BASE.images && BASE.images.semaine === m ? BASE.images.fichiers.map(f => `<a class="btn" style="text-decoration:none" href="trois-cles/images/${f.f}" download>🖼 ${f.t}</a>`).join('') : ''}</div>
+      </div>
     ${msgOuvert ? `<div class="message"><textarea id="msgTxt" readonly>${esc(C.texteMessage(BASE, m, MOI))}</textarea>
       <div class="barre"><button class="btn" id="msgCopier">📋 Copier</button><button class="btn" id="msgTxtDl">💾 Télécharger .txt</button><button class="btn gris" id="msgFermer">Fermer</button></div></div>` : ''}
-    <div class="barre"><input id="cherche" class="cherche" type="search" placeholder="Rechercher…" value="${esc(cherche)}"><button class="btn" id="btnExport">📥 Exporter la semaine</button></div>
+    <div class="barre"><input id="cherche" class="cherche" type="search" placeholder="Rechercher…" value="${esc(cherche)}"></div>
     <div class="mc">${rows.length} joueurs${moi ? ` · moi : ${moi.rang}e, ${fmt(moi.v)} IMP` : ''} · ${S.source === 'csv' ? 'importée du CSV de Funbridge' : 'lue sur Funbridge (20 donnes)'}</div>
     ${tableTri(rows, cols, '<tr>' + cols.map(c => c.h).join('') + '</tr>')}
-    <div class="nt">« Compté » = ce qui entre au classement (0 si la semaine est négative). Les boutons 🖼 donnent les images des classements, à joindre dans Funbridge.</div>`;
+    <div class="nt">« Compté » = ce qui entre au classement (0 si la semaine est négative).</div>`;
 }
 
 /* Outils communs des tableaux triables (Semaine, Mois, Trimestre, Année). */
@@ -411,6 +411,38 @@ async function exporterExcel() {
   ws.views = [{ state: 'frozen', xSplit: 2, ySplit: 1 }];
   const buf = await wb.xlsx.writeBuffer();
   await telecharger(EXPORT.nom + '-' + horodatage() + '.xlsx', buf, 'application/octet-stream');
+}
+let IMAGE = null;
+async function faireImage() {
+  if (!IMAGE || !IMAGE.rows.length) return alert('Rien à mettre dans l\'image.');
+  const W = 560, E = 2, cv = document.createElement('canvas'), g = cv.getContext('2d');
+  const police = (t, gras) => (gras ? 'bold ' : '') + t + 'px Helvetica, Arial, sans-serif';
+  g.font = police(21, true);
+  const lignes = [], mots = IMAGE.titre.split(' ');
+  for (const m of mots) { const l = lignes.length ? lignes[lignes.length - 1] + ' ' + m : m; if (lignes.length && g.measureText(l).width <= W - 24) lignes[lignes.length - 1] = l; else lignes.push(m); }
+  const hT = 16 + lignes.length * 26 + 24, hL = 29, H = hT + 36 + IMAGE.rows.length * hL;
+  cv.width = W * E; cv.height = H * E; g.scale(E, E);
+  g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#1d5e3a'; g.fillRect(0, 0, W, hT);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#e8c56b'; g.font = police(21, true); lignes.forEach((l, i) => g.fillText(l, W / 2, 16 + 13 + i * 26));
+  g.fillStyle = '#cfe3d4'; g.font = police(13); g.fillText(IMAGE.st, W / 2, hT - 14);
+  g.fillStyle = '#2e8050'; g.fillRect(0, hT, W, 36);
+  g.fillStyle = '#fff'; g.font = police(14, true);
+  g.fillText('Place', 66, hT + 18); g.textAlign = 'left'; g.fillText('Joueur', 136, hT + 18); g.textAlign = 'center'; g.fillText('IMP', 503, hT + 18);
+  const med = { 1: '#c9a227', 2: '#b9b9b9', 3: '#c46f2c' };
+  IMAGE.rows.forEach((x, i) => {
+    const y = hT + 36 + i * hL, c = y + hL / 2;
+    if (i % 2) { g.fillStyle = '#f3f8f4'; g.fillRect(0, y, W, hL); }
+    g.fillStyle = '#eee'; g.fillRect(0, y + hL - 1, W, 1);
+    g.font = police(14, !!med[x.rang]); g.textAlign = 'center';
+    if (med[x.rang]) { g.fillStyle = med[x.rang]; g.fillRect(55, c - 11, 22, 22); }
+    g.fillStyle = '#222'; g.fillText(String(x.rang), 66, c);
+    g.font = police(14); g.textAlign = 'left'; g.fillStyle = '#1f4f9a'; g.fillText(x.p, 136, c);
+    g.font = police(14, true); g.textAlign = 'center'; g.fillStyle = x.v < 0 ? '#b3261e' : '#11692f'; g.fillText(String(Math.round(x.v)), 503, c);
+  });
+  const blob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+  await telecharger(IMAGE.nom + '.png', blob, 'application/octet-stream');
 }
 const MOIS_COURT = k => { const n = C.nomPeriode('mois', k).split(' ')[0]; return n[0].toUpperCase() + n.slice(1); };
 const sousTotal = (x, mo) => { let t = null; for (const m in x.w) if (m.slice(0, 7) === mo) t = (t || 0) + x.w[m]; return t; };
@@ -459,6 +491,9 @@ function vuePeriode(type) {
   cols.push({ h: th('Sem.', 'n', 'num'), e: 'Sem.', xv: x => x.n, f: x => `<td class="num">${x.n}</td>` });
   cols.push({ h: th('Total ★', 'v', 'num', 'data-ancre="total"'), e: 'Total', xv: x => x.v, f: x => `<td class="num tot">${fmt(x.v)}</td>` });
   EXPORT = { nom: `3-cles-${type}-${k}${detailSem ? '' : '-resume'}`, feuille: C.nomPeriode(type, k), cols, rows: [] };
+  IMAGE = { nom: `3-cles-${type}-${k}`, titre: 'Tournoi des 3 Clés – Classement ' + C.nomPeriode(type, k),
+    st: 'total IMP de la semaine ; négatif, il compte 0' + (type === 'annee' ? ' · joueurs à 0 non listés' : ''),
+    rows: (type === 'annee' ? rows.filter(x => x.v > 0) : rows).slice().sort((a, b) => a.rang - b.rang) };   // comme les images envoyées à Benoit
 
   /* En-tête : une ligne, ou deux pour l'année détaillée (le mois au-dessus de ses semaines). */
   let tete;
@@ -481,7 +516,7 @@ function vuePeriode(type) {
   return `<div class="barre"><select id="sel">${ks.map(x => `<option value="${x}" ${x === k ? 'selected' : ''}>${C.nomPeriode(type, x)}</option>`).join('')}</select>
       <input id="cherche" class="cherche" type="search" placeholder="Rechercher…" value="${esc(cherche)}">
       ${d.semaines.length ? `<button class="btn" id="btnDetail">${detailSem ? '📊 Vue résumée' : '📅 Détail des semaines'}</button>` : ''}
-      <button class="btn" id="btnExport">📥 Exporter</button></div>
+      </div>
     <div class="mc">${rows.length} joueurs${moi ? ` · moi : ${moi.rang}e, ${fmt(moi.v)} IMP` : ''}</div>
     ${aller}
     ${tableTri(rows, cols, tete)}
@@ -576,12 +611,13 @@ function afficher() {
   document.querySelectorAll('#onglets button').forEach(b => b.classList.toggle('on', b.dataset.o === onglet));
   document.querySelectorAll('#outils button').forEach(b => b.classList.toggle('on', b.dataset.t === outil));
   $('outil').innerHTML = panneau();
-  EXPORT = null;
+  EXPORT = null; IMAGE = null;
   $('contenu').innerHTML = onglet === 'semaine' ? vueSemaine() : vuePeriode(onglet);
   $('chips').innerHTML = chips();
   if ($('selAn')) $('selAn').onchange = e => { choix.anSem = e.target.value; choix.semaine = null; tri = { k: 'rang', s: 1 }; afficher(); };
   if ($('selAnHist')) $('selAnHist').onchange = e => { choix.anHist = e.target.value; afficher(); };
   if ($('btnExport')) $('btnExport').onclick = () => exporterExcel().catch(e => alert('Export impossible : ' + e.message));
+  if ($('btnImage')) $('btnImage').onclick = () => faireImage().catch(e => alert('Image impossible : ' + e.message));
   if ($('sel')) $('sel').onchange = e => { choix[onglet] = e.target.value; if (onglet === 'semaine') choix.anSem = e.target.value.slice(0, 4); tri = { k: 'rang', s: 1 }; afficher(); };
   if ($('cherche')) { $('cherche').oninput = e => { cherche = e.target.value; filtrer(); }; filtrer(); }
   if ($('btnDetail')) $('btnDetail').onclick = () => { detailSem = !detailSem; if (/^(w|mo):/.test(tri.k)) tri = { k: 'rang', s: 1 }; afficher(); };
