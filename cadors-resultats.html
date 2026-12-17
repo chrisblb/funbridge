@@ -37,6 +37,7 @@ tr.r40 td{background:#fff8f0;}
 .b1,.b2,.b3{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;font-weight:700;font-size:13px;color:#fff;}
 .b1{background:#c9a84c;}.b2{background:#a0a0a0;}.b3{background:#b87333;}
 td.rk{text-align:center;font-weight:600;}
+thead th:first-child{text-align:center;}
 tr.hd{display:none;}
 mark{background:#fff176;border-radius:2px;padding:0 1px;}
 th.sk{cursor:pointer;user-select:none;}
@@ -49,7 +50,7 @@ table.wt th:nth-child(-n+2){background:var(--g);z-index:2;}
 table.wt td:nth-child(-n+2){background:#f7faf8;}
 </style></head><body>
 <header><h1>♠♥♦♣ Les Cadors</h1>
-<p>Tournoi mensuel Funbridge · Mis à jour le 01 décembre 2026 à 19:52</p>
+<p>Tournoi mensuel Funbridge · Mis à jour le 17 décembre 2026 à 07:02</p>
 <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px;">
 <a href="https://chrisblb.github.io/funbridge/regles-tournois.html" style="display:inline-block;background:rgba(255,255,255,.15);color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);font-size:11px;font-weight:500;padding:4px 12px;border-radius:20px;letter-spacing:.02em;">ⓘ Présentation des tournois</a>
 <a href="https://chrisblb.github.io/funbridge/resultats-tous-tournois.html" style="display:inline-block;background:rgba(255,255,255,.15);color:#fff;text-decoration:none;border:1px solid rgba(255,255,255,.35);font-size:11px;font-weight:500;padding:4px 12px;border-radius:20px;letter-spacing:.02em;">🏆 Tous les résultats</a>
@@ -120,18 +121,35 @@ function cs(){
   document.getElementById("mc").textContent="";
   document.querySelectorAll("tbody tr").forEach(function(r){r.classList.remove("hd");rm(r);});
 }
+// 07/12/2026 (Chris) : la recherche garde la mise en forme des cases (médailles,
+// gras, texte en petit). La case d'origine est gardée dans data-h et remise telle
+// quelle ; le surlignage ne touche que les morceaux de texte.
 function hl(r,q){
+  var re=new RegExp(rxa(q),"gi");
   r.querySelectorAll("td").forEach(function(td){
-    var o=td.getAttribute("data-o")||td.textContent;
-    td.setAttribute("data-o",o);
-    var re=new RegExp("("+rxa(q)+")","gi");
-    td.innerHTML=o.replace(re,"<mark>$1<\/mark>");
+    if(td.hasAttribute("data-h"))td.innerHTML=td.getAttribute("data-h");
+    else td.setAttribute("data-h",td.innerHTML);
+    var w=document.createTreeWalker(td,NodeFilter.SHOW_TEXT,null),ns=[],t;
+    while((t=w.nextNode()))ns.push(t);
+    ns.forEach(function(t){
+      var s=t.nodeValue,f=document.createDocumentFragment(),i=0,m,vu=false;
+      re.lastIndex=0;
+      while((m=re.exec(s))){
+        if(!m[0].length){re.lastIndex++;continue;}
+        vu=true;
+        f.appendChild(document.createTextNode(s.slice(i,m.index)));
+        var k=document.createElement("mark");k.textContent=m[0];f.appendChild(k);
+        i=m.index+m[0].length;
+      }
+      if(!vu)return;
+      f.appendChild(document.createTextNode(s.slice(i)));
+      t.parentNode.replaceChild(f,t);
+    });
   });
 }
 function rm(r){
   r.querySelectorAll("td").forEach(function(td){
-    var o=td.getAttribute("data-o");
-    if(o){td.textContent=o;td.removeAttribute("data-o");}
+    if(td.hasAttribute("data-h")){td.innerHTML=td.getAttribute("data-h");td.removeAttribute("data-h");}
   });
 }
 function addTopScrollbars(){
