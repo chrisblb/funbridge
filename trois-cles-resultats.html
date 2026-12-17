@@ -86,7 +86,7 @@ td.dp{color:#555;}
   <div class="outils" id="outils"></div>
   <div id="outil"></div>
   <div class="onglets" id="onglets">
-    <button data-o="semaine" class="on">Semaine</button><button data-o="mois">Mois</button><button data-o="trimestre">Trimestre</button><button data-o="annee">Année</button>
+    <button data-o="semaine" class="on">Semaine</button><button data-o="mois">Mois</button><button data-o="trimestre">Trimestre</button><button data-o="annee">Année</button><button data-o="podiums">🏅 Podiums</button>
   </div>
   <div id="contenu"><div class="vide">Chargement…</div></div>
 </div>
@@ -165,6 +165,19 @@ td.dp{color:#555;}
   }
 
   
+  const podiumSemaine = (base, m) => classementSemaine(base, m).filter(x => x.rang <= 3);
+  function medailles(base, type, k) {
+    const id = reconnaitre(base), nom = nomsAffiches(base), par = {}, sem = semainesDe(base, type, k);
+    for (const m of sem) for (const x of podiumSemaine(base, m)) {
+      const o = par[id(x.p)] = par[id(x.p)] || { p: nom(x.p), o: 0, a: 0, b: 0 };
+      o[['o', 'a', 'b'][x.rang - 1]]++;
+    }
+    const rows = Object.values(par).sort((x, y) => y.o - x.o || y.a - x.a || y.b - x.b || cle(x.p).localeCompare(cle(y.p)));
+    rows.forEach((x, i) => { const pr = rows[i - 1]; x.rang = pr && pr.o === x.o && pr.a === x.a && pr.b === x.b ? pr.rang : i + 1; });
+    return { rows, semaines: sem };
+  }
+
+  
   function detail(base, type, k) {
     const id = reconnaitre(base), c = cumul(base, type, k), D = base.depart || {}, dep = D[TYPES[type]] && D[TYPES[type]][k];
     const par = {};
@@ -231,7 +244,7 @@ td.dp{color:#555;}
   }
 
   const api = { r2, cle, mercredi, plusJours, JJMM, periodes, nomPeriode, nomSemaine, classer, reconnaitre, nomsAffiches,
-    semainesTriees, classementSemaine, semainesDe, cumul, detail, lignesAffichees, listePeriodes, semaineDepuisDonnes, lireCsv, semaineDuNom, texteMessage };
+    semainesTriees, classementSemaine, semainesDe, cumul, detail, podiumSemaine, medailles, lignesAffichees, listePeriodes, semaineDepuisDonnes, lireCsv, semaineDuNom, texteMessage };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.TroisClesCalcul = api;
 })(typeof self !== 'undefined' ? self : this);
 
@@ -370,6 +383,29 @@ function vueSemaine() {
     <div class="mc">${rows.length} joueurs${moi ? ` · moi : ${moi.rang}e, ${fmt(moi.v)} IMP` : ''} · ${S.source === 'csv' ? 'importée du CSV de Funbridge' : S.source === 'benoit' ? 'reprise du fichier de Benoit (un total négatif y est noté 0)' : 'lue sur Funbridge (20 donnes)'}</div>
     ${tableTri(rows, cols, '<tr>' + cols.map(c => c.h).join('') + '</tr>')}
     <div class="nt">« Compté » = ce qui entre au classement (0 si la semaine est négative).</div>`;
+}
+
+/* Podiums (17/12/2026) : le classement des médailles d'une période (année, trimestre ou mois) et le podium de chacune
+   de ses semaines. Règle dans trois-cles-calcul.js (podiumSemaine, medailles). */
+function vuePodiums() {
+  const ks = [...C.listePeriodes(BASE, 'annee').map(k => 'annee:' + k), ...C.listePeriodes(BASE, 'trimestre').map(k => 'trimestre:' + k), ...C.listePeriodes(BASE, 'mois').map(k => 'mois:' + k)];
+  if (!ks.length) return '<div class="vide">Aucune semaine pour l\'instant.</div>';
+  const v = ks.includes(choix.podiums) ? choix.podiums : ks[0], [type, k] = v.split(':');
+  const M = C.medailles(BASE, type, k), moi = M.rows.find(x => estMoi(x.p));
+  const med = x => `<td class="num">${x || ''}</td>`;
+  const tab = M.rows.length ? tableau(M.rows, [{ t: 'Rang', f: x => `<td class="rk">${rang(x.rang)}</td>` }, { t: 'Joueur', f: x => `<td>${esc(x.p)}</td>` },
+    { t: '🥇 Or', cl: 'num', f: x => med(x.o) }, { t: '🥈 Argent', cl: 'num', f: x => med(x.a) }, { t: '🥉 Bronze', cl: 'num', f: x => med(x.b) },
+    { t: 'Total', cl: 'num', f: x => `<td class="num tot">${x.o + x.a + x.b}</td>` }]) : '<div class="vide">Aucun podium.</div>';
+  const nomsPod = (pod, r) => pod.filter(x => x.rang === r).map(x => esc(x.p)).join(', ') || '—';
+  const sems = M.semaines.slice().reverse().map(m => ({ m, pod: C.podiumSemaine(BASE, m) }));
+  const tabSem = tableau(sems, [{ t: 'Semaine', f: x => `<td>${C.JJMM(x.m)}</td>` }, { t: '🥇', f: x => `<td>${nomsPod(x.pod, 1)}</td>` },
+    { t: '🥈', f: x => `<td>${nomsPod(x.pod, 2)}</td>` }, { t: '🥉', f: x => `<td>${nomsPod(x.pod, 3)}</td>` }]);
+  return `<div class="barre"><select id="sel">${ks.map(x => { const [t, kk] = x.split(':'); return `<option value="${x}" ${x === v ? 'selected' : ''}>${C.nomPeriode(t, kk)}</option>`; }).join('')}</select></div>
+    <div class="mc">Classement des podiums · ${M.semaines.length} semaine${M.semaines.length > 1 ? 's' : ''} · ${M.rows.length} médaillés${moi ? ` · moi : ${moi.rang}e` : ''}</div>
+    ${tab}
+    <div class="nt">Chaque semaine, le 1er reçoit l'or, le 2e l'argent, le 3e le bronze (au total IMP de la semaine). Ex aequo : même médaille, et la suivante est sautée. Classement : le plus d'or, puis d'argent, puis de bronze.</div>
+    <h3 style="color:var(--g);margin:16px 0 8px;font-family:'Playfair Display',serif">Le podium de chaque semaine</h3>
+    ${tabSem}`;
 }
 
 /* Outils communs des tableaux triables (Semaine, Mois, Trimestre, Année). */
@@ -612,7 +648,7 @@ function afficher() {
   document.querySelectorAll('#outils button').forEach(b => b.classList.toggle('on', b.dataset.t === outil));
   $('outil').innerHTML = panneau();
   EXPORT = null; IMAGE = null;
-  $('contenu').innerHTML = onglet === 'semaine' ? vueSemaine() : vuePeriode(onglet);
+  $('contenu').innerHTML = onglet === 'semaine' ? vueSemaine() : onglet === 'podiums' ? vuePodiums() : vuePeriode(onglet);
   $('chips').innerHTML = chips();
   if ($('selAn')) $('selAn').onchange = e => { choix.anSem = e.target.value; choix.semaine = null; tri = { k: 'rang', s: 1 }; afficher(); };
   if ($('selAnHist')) $('selAnHist').onchange = e => { choix.anHist = e.target.value; afficher(); };
