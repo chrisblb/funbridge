@@ -367,7 +367,7 @@ function vueSemaine() {
     ${msgOuvert ? `<div class="message"><textarea id="msgTxt" readonly>${esc(C.texteMessage(BASE, m, MOI))}</textarea>
       <div class="barre"><button class="btn" id="msgCopier">📋 Copier</button><button class="btn" id="msgTxtDl">💾 Télécharger .txt</button><button class="btn gris" id="msgFermer">Fermer</button></div></div>` : ''}
     <div class="barre"><input id="cherche" class="cherche" type="search" placeholder="Rechercher…" value="${esc(cherche)}"></div>
-    <div class="mc">${rows.length} joueurs${moi ? ` · moi : ${moi.rang}e, ${fmt(moi.v)} IMP` : ''} · ${S.source === 'csv' ? 'importée du CSV de Funbridge' : 'lue sur Funbridge (20 donnes)'}</div>
+    <div class="mc">${rows.length} joueurs${moi ? ` · moi : ${moi.rang}e, ${fmt(moi.v)} IMP` : ''} · ${S.source === 'csv' ? 'importée du CSV de Funbridge' : S.source === 'benoit' ? 'reprise du fichier de Benoit (un total négatif y est noté 0)' : 'lue sur Funbridge (20 donnes)'}</div>
     ${tableTri(rows, cols, '<tr>' + cols.map(c => c.h).join('') + '</tr>')}
     <div class="nt">« Compté » = ce qui entre au classement (0 si la semaine est négative).</div>`;
 }
@@ -539,7 +539,7 @@ function panneau() {
       ${ans.length > 1 ? `<div class="barre"><select id="selAnHist">${ans.map(a => `<option value="${a}" ${a === an ? 'selected' : ''}>${a}</option>`).join('')}</select></div>` : ''}
       ${sem.length ? tableau(sem.map(m => ({ m })), [{ t: 'Semaine', f: x => `<td>${C.nomSemaine(x.m)}</td>` },
         { t: 'Joueurs', cl: 'num', f: x => `<td class="num">${BASE.semaines[x.m].joueurs.length}</td>` },
-        { t: 'Source', f: x => `<td>${BASE.semaines[x.m].source === 'csv' ? 'CSV' : 'Funbridge'}</td>` },
+        { t: 'Source', f: x => `<td>${BASE.semaines[x.m].source === 'csv' ? 'CSV' : BASE.semaines[x.m].source === 'benoit' ? 'Fichier de Benoit' : 'Funbridge'}</td>` },
         { t: '', f: x => `<td><button class="x" data-m="${x.m}" title="Retirer cette semaine">✕</button></td>` }]) : '<div class="vide">Aucune semaine.</div>'}
       <div class="nt">Avant ces semaines : ${esc(D.source || 'aucun classement de départ')}.</div></div>`;
   }
