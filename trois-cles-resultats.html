@@ -155,20 +155,32 @@ td.dp{color:#555;}
   }
 
   
+  function classes(base, an) {
+    const min = base && base.regles && base.regles[an] && base.regles[an].minParticipations;
+    if (!min) return null;
+    const id = reconnaitre(base), n = {};
+    for (const m of semainesTriees(base)) if (m.slice(0, 4) === an) for (const [p] of base.semaines[m].joueurs) n[id(p)] = (n[id(p)] || 0) + 1;
+    return new Set(Object.keys(n).filter(k => n[k] >= min));
+  }
+
+  
   function cumul(base, type, k) {
     const id = reconnaitre(base), nom = nomsAffiches(base), tot = {};
     const D = base.depart || {}, dep = D[TYPES[type]] && D[TYPES[type]][k];
     for (const [p, v] of dep || []) tot[id(p)] = (tot[id(p)] || 0) + v;
     const sem = semainesDe(base, type, k);
     for (const m of sem) for (const [p, v] of base.semaines[m].joueurs) tot[id(p)] = (tot[id(p)] || 0) + Math.max(0, v);
+    const ok = classes(base, String(k).slice(0, 4));
+    if (ok) for (const c of Object.keys(tot)) if (!ok.has(c)) delete tot[c];
     return { rows: classer(Object.entries(tot).map(([c, v]) => [nom(c), r2(v)])), semaines: sem, depart: !!dep };
   }
 
   
   const podiumSemaine = (base, m) => classementSemaine(base, m).filter(x => x.rang <= 3);
   function medailles(base, type, k) {
-    const id = reconnaitre(base), nom = nomsAffiches(base), par = {}, sem = semainesDe(base, type, k);
+    const id = reconnaitre(base), nom = nomsAffiches(base), par = {}, sem = semainesDe(base, type, k), ok = classes(base, String(k).slice(0, 4));
     for (const m of sem) for (const x of podiumSemaine(base, m)) {
+      if (ok && !ok.has(id(x.p))) continue;   // médaille d'un joueur pas encore classé : comptée pour personne
       const o = par[id(x.p)] = par[id(x.p)] || { p: nom(x.p), o: 0, a: 0, b: 0 };
       o[['o', 'a', 'b'][x.rang - 1]]++;
     }
@@ -244,7 +256,7 @@ td.dp{color:#555;}
   }
 
   const api = { r2, cle, mercredi, plusJours, JJMM, periodes, nomPeriode, nomSemaine, classer, reconnaitre, nomsAffiches,
-    semainesTriees, classementSemaine, semainesDe, cumul, detail, podiumSemaine, medailles, lignesAffichees, listePeriodes, semaineDepuisDonnes, lireCsv, semaineDuNom, texteMessage };
+    semainesTriees, classementSemaine, semainesDe, cumul, detail, podiumSemaine, medailles, classes, lignesAffichees, listePeriodes, semaineDepuisDonnes, lireCsv, semaineDuNom, texteMessage };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else racine.TroisClesCalcul = api;
 })(typeof self !== 'undefined' ? self : this);
 
