@@ -705,7 +705,7 @@ function afficher() {
 
 $('fCsv').onchange = e => { if (e.target.files.length) importer(e.target.files); e.target.value = ''; };
 $('fJson').onchange = e => { if (e.target.files[0]) restaurer(e.target.files[0]); e.target.value = ''; };
-document.querySelectorAll('#onglets button').forEach(b => b.onclick = () => { onglet = b.dataset.o; tri = { k: 'rang', s: 1 }; cherche = ''; afficher(); });
+document.querySelectorAll('#onglets button').forEach(b => b.onclick = () => { onglet = b.dataset.o; tri = { k: 'rang', s: 1 }; afficher(); });
 document.querySelectorAll('#outils button').forEach(b => b.onclick = () => {
   const t = b.dataset.t;
   if (t === 'sauvegarder') return sauvegarder();
