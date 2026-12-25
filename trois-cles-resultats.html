@@ -404,15 +404,18 @@ function vuePodiums() {
   if (!ks.length) return '<div class="vide">Aucune semaine pour l\'instant.</div>';
   const v = ks.includes(choix.podiums) ? choix.podiums : ks[0], [type, k] = v.split(':');
   const M = C.medailles(BASE, type, k), moi = M.rows.find(x => estMoi(x.p));
-  const med = x => `<td class="num">${x || ''}</td>`;
-  const tab = M.rows.length ? tableau(M.rows, [{ t: 'Rang', f: x => `<td class="rk">${rang(x.rang)}</td>` }, { t: 'Joueur', f: x => `<td>${esc(x.p)}</td>` },
-    { t: '🥇 Or', cl: 'num', f: x => med(x.o) }, { t: '🥈 Argent', cl: 'num', f: x => med(x.a) }, { t: '🥉 Bronze', cl: 'num', f: x => med(x.b) },
-    { t: 'Total', cl: 'num', f: x => `<td class="num tot">${x.o + x.a + x.b}</td>` }]) : '<div class="vide">Aucun podium.</div>';
-  const nomsPod = (pod, r) => pod.filter(x => x.rang === r).map(x => esc(x.p)).join(', ') || '—';
+  /* 25/12/2026 : recherche (data-c de chaque ligne, lu par filtrer()) et médaille devant chaque nom du podium de la semaine. */
+  const med = x => `<td class="num">${x || ''}</td>`, ICONE = ['🥇', '🥈', '🥉'];
+  const tab = M.rows.length ? `<div class="ts"><table class="pod"><thead><tr><th>Rang</th><th>Joueur</th><th class="num">🥇 Or</th><th class="num">🥈 Argent</th><th class="num">🥉 Bronze</th><th class="num">Total</th></tr></thead><tbody>`
+    + M.rows.map(x => `<tr class="${estMoi(x.p) ? 'moi' : ''}" data-c="${esc(C.cle(x.p))}"><td class="rk">${rang(x.rang)}</td><td>${esc(x.p)}</td>${med(x.o)}${med(x.a)}${med(x.b)}<td class="num tot">${x.o + x.a + x.b}</td></tr>`).join('')
+    + '</tbody></table></div>' : '<div class="vide">Aucun podium.</div>';
+  const nomsPod = (pod, r) => pod.filter(x => x.rang === r).map(x => ICONE[r - 1] + ' ' + esc(x.p)).join(', ') || '—';
   const sems = M.semaines.slice().reverse().map(m => ({ m, pod: C.podiumSemaine(BASE, m) }));
-  const tabSem = tableau(sems, [{ t: 'Semaine', f: x => `<td>${C.JJMM(x.m)}</td>` }, { t: '🥇', f: x => `<td>${nomsPod(x.pod, 1)}</td>` },
-    { t: '🥈', f: x => `<td>${nomsPod(x.pod, 2)}</td>` }, { t: '🥉', f: x => `<td>${nomsPod(x.pod, 3)}</td>` }]);
-  return `<div class="barre"><select id="sel">${ks.map(x => { const [t, kk] = x.split(':'); return `<option value="${x}" ${x === v ? 'selected' : ''}>${C.nomPeriode(t, kk)}</option>`; }).join('')}</select></div>
+  const tabSem = `<div class="ts"><table class="pod"><thead><tr><th>Semaine</th><th>🥇 Or</th><th>🥈 Argent</th><th>🥉 Bronze</th></tr></thead><tbody>`
+    + sems.map(x => `<tr data-c="${esc(x.pod.map(y => C.cle(y.p)).join('|'))}"><td>${C.JJMM(x.m)}</td><td>${nomsPod(x.pod, 1)}</td><td>${nomsPod(x.pod, 2)}</td><td>${nomsPod(x.pod, 3)}</td></tr>`).join('')
+    + '</tbody></table></div>';
+  return `<div class="barre"><select id="sel">${ks.map(x => { const [t, kk] = x.split(':'); return `<option value="${x}" ${x === v ? 'selected' : ''}>${C.nomPeriode(t, kk)}</option>`; }).join('')}</select>
+      <input id="cherche" class="cherche" type="search" placeholder="Rechercher…" value="${esc(cherche)}"></div>
     <div class="mc">Classement des podiums · ${M.semaines.length} semaine${M.semaines.length > 1 ? 's' : ''} · ${M.rows.length} médaillés${moi ? ` · moi : ${moi.rang}e` : ''}</div>
     ${tab}
     <div class="nt">Chaque semaine, le 1er reçoit l'or, le 2e l'argent, le 3e le bronze (au total IMP de la semaine). Ex aequo : même médaille, et la suivante est sautée. Classement : le plus d'or, puis d'argent, puis de bronze.</div>
@@ -572,7 +575,7 @@ function vuePeriode(type) {
 }
 function filtrer() {
   const q = C.cle(cherche);
-  document.querySelectorAll('#ts tbody tr:not(.fav)').forEach(tr => { tr.style.display = !q || tr.dataset.c.includes(q) ? '' : 'none'; });
+  document.querySelectorAll('#ts tbody tr:not(.fav), table.pod tbody tr').forEach(tr => { tr.style.display = !q || tr.dataset.c.includes(q) ? '' : 'none'; });
 }
 function panneau() {
   if (outil === 'importer') return `<div class="carte"><h3>Importer le CSV de Funbridge</h3>
