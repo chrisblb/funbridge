@@ -109,7 +109,11 @@ footer{text-align:center;color:rgba(255,255,255,.3);font-size:.8rem;margin-top:4
 <script>
 (function(){
 'use strict';
-var ORDRE = ['trio','quintequotidien','serge','cadors','lesmaestros'];   /* 29/11/2026 : ancien Les Accros retiré de la fiche publique */
+var ORDRE = ['trio','quintequotidien','serge','cadors','lesmaestros'];
+/* 21/12/2026 (Christiane) : le Quinté Quotidien s'est arrêté le 31/12/2026 et reste en ARCHIVE — il ne s'affiche
+   plus pour 2027 et après ; « Toutes les années » et 2026 le montrent toujours. MÊME RÈGLE dans fiche-joueur.html
+   (publique) et joueur-tournois.html (NUC). */
+function ordrePour(an){ return (an && +an >= 2027) ? ORDRE.filter(function(c){ return c !== 'quintequotidien'; }) : ORDRE; }   /* 29/11/2026 : ancien Les Accros retiré de la fiche publique */
 var MOIS = ['','Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
 var DATA = null, JOUEURS = [], SEL = null, curseur = -1;
 /* [pseudo, rang, net, jours, joursPositifs, brut, jokers, prime, gain15, jours[], primesRang]
@@ -236,6 +240,7 @@ function rendre(){
 }
 
 function vueMois(my){
+  var ORDRE = ordrePour(my.slice(0,4));
   var h = '<h2 class="sec">Résultats du mois</h2><div class="cards">';
   ORDRE.forEach(function(cle){
     var t = DATA.tournois[cle]; if (!t) return;
@@ -280,6 +285,7 @@ function journees(jj){
 }
 
 function vuePeriode(an){
+  var ORDRE = ordrePour(an);
   var mois = {};
   ORDRE.forEach(function(cle){
     var t = DATA.tournois[cle]; if (!t) return;
